@@ -21,7 +21,10 @@ export const ProductsPage: FC<ProductsPageProps> = ({ products, setProducts, ord
   const navigate                        = useNavigate();
   const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
   const [search,       setSearch]       = useState("");
+  const [page,         setPage]         = useState(1);
   const [toast, showToast]              = useToast();
+
+  const PAGE_SIZE = 15;
 
   const tryDelete = (p: Product) => {
     const blocking = orders.filter(o => o.productId === p.id && o.status !== "completed");
@@ -38,6 +41,10 @@ export const ProductsPage: FC<ProductsPageProps> = ({ products, setProducts, ord
 
   const filtered = products.filter(p => p.name.toLowerCase().includes(search.toLowerCase()));
 
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage   = Math.min(page, totalPages);
+  const rows       = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
   return (
     <div>
       <PageHeader
@@ -46,14 +53,15 @@ export const ProductsPage: FC<ProductsPageProps> = ({ products, setProducts, ord
       />
       {toast}
       <div style={{ marginBottom: 16 }}>
-        <input value={search} onChange={e => setSearch(e.target.value)} placeholder="🔍 ค้นหาสินค้า..."
+        <input value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} placeholder="🔍 ค้นหาสินค้า..."
           style={{ padding:"8px 14px", background:T.surface, border:`1px solid ${T.border}`, borderRadius:8, color:T.text, fontSize:13, ...F, width:260, outline:"none" }} />
       </div>
-      {filtered.length === 0 ? <EmptyState icon="📦" message="ไม่พบสินค้า" /> : (
-        <Table headers={["#","รูป","ชื่อสินค้า","ราคาทุน","ราคาขั้นต่ำ","กำไรขั้นต่ำ","สต็อก","จัดการ"]}>
-          {filtered.map((p,i) => (
-            <Tr key={p.id}>
-              <Td style={{ color:T.dim }}>{i+1}</Td>
+      {rows.length === 0 ? <EmptyState icon="📦" message="ไม่พบสินค้า" /> : (
+        <>
+          <Table headers={["#","รูป","ชื่อสินค้า","ราคาทุน","ราคาขั้นต่ำ","กำไรขั้นต่ำ","สต็อก","จัดการ"]}>
+            {rows.map((p,i) => (
+              <Tr key={p.id}>
+                <Td style={{ color:T.dim }}>{(safePage - 1) * PAGE_SIZE + i + 1}</Td>
               <Td>
                 {p.imagePreview
                   ? <img src={p.imagePreview} alt={p.name} style={{ width:42, height:42, borderRadius:7, objectFit:"cover", border:`1px solid ${T.border}` }} />
@@ -74,9 +82,37 @@ export const ProductsPage: FC<ProductsPageProps> = ({ products, setProducts, ord
                   <Btn variant="danger" size="sm" onClick={() => tryDelete(p)}>🗑 ลบ</Btn>
                 </div>
               </Td>
-            </Tr>
-          ))}
-        </Table>
+              </Tr>
+            ))}
+          </Table>
+
+          {/* Pagination */}
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 18, flexWrap: "wrap", gap: 10 }}>
+            <span style={{ color: T.muted, fontSize: 12, ...F }}>
+              แสดง {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filtered.length)} จาก {filtered.length} รายการ
+            </span>
+            <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+              <button
+                onClick={() => setPage(p => Math.max(1, p - 1))}
+                disabled={safePage === 1}
+                style={{ padding: "6px 14px", borderRadius: 7, border: `1px solid ${T.border}`, background: safePage === 1 ? T.surface2 : T.surface, color: safePage === 1 ? T.dim : T.muted, cursor: safePage === 1 ? "not-allowed" : "pointer", fontSize: 13, ...F }}>
+                ← ก่อนหน้า
+              </button>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
+                <button key={p} onClick={() => setPage(p)}
+                  style={{ width: 34, height: 34, borderRadius: 7, border: "none", background: p === safePage ? T.accent : T.surface, color: p === safePage ? "#0d1117" : T.muted, cursor: "pointer", fontWeight: p === safePage ? 700 : 400, fontSize: 13, outline: p === safePage ? "none" : `1px solid ${T.border}` }}>
+                  {p}
+                </button>
+              ))}
+              <button
+                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                disabled={safePage === totalPages}
+                style={{ padding: "6px 14px", borderRadius: 7, border: `1px solid ${T.border}`, background: safePage === totalPages ? T.surface2 : T.surface, color: safePage === totalPages ? T.dim : T.muted, cursor: safePage === totalPages ? "not-allowed" : "pointer", fontSize: 13, ...F }}>
+                ถัดไป →
+              </button>
+            </div>
+          </div>
+        </>
       )}
 
       <Modal open={!!deleteTarget} onClose={() => setDeleteTarget(null)} title="ยืนยันการลบสินค้า" width={400}>

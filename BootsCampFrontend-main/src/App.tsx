@@ -2,30 +2,30 @@
 import { useState, useEffect, KeyboardEvent, createContext, useContext, ReactNode, useCallback } from "react";
 import { Routes, Route, Navigate, useNavigate, useLocation, useParams, useSearchParams } from "react-router-dom";
 
-import { AdminSidebar }    from "./components/admin/AdminSidebar";
-import { AdminTopbar }     from "./components/admin/AdminTopbar";
+import { AdminSidebar } from "./components/admin/AdminSidebar";
+import { AdminTopbar } from "./components/admin/AdminTopbar";
 import { ResellerSidebar } from "./components/reseller/ResellerSidebar";
-import { ResellerTopbar }  from "./components/reseller/ResellerTopbar";
+import { ResellerTopbar } from "./components/reseller/ResellerTopbar";
 
-import { DashboardPage  as AdminDashboard }  from "./pages/admin/DashboardPage";
-import { ProductsPage   as AdminProducts }   from "./pages/admin/ProductsPage";
-import { ResellersPage  as AdminResellers }  from "./pages/admin/ResellersPage";
-import { OrdersPage     as AdminOrders }     from "./pages/admin/OrdersPage";
+import { DashboardPage as AdminDashboard } from "./pages/admin/DashboardPage";
+import { ProductsPage as AdminProducts } from "./pages/admin/ProductsPage";
+import { ResellersPage as AdminResellers } from "./pages/admin/ResellersPage";
+import { OrdersPage as AdminOrders } from "./pages/admin/OrdersPage";
 
-import { RegisterPage }                        from "./pages/reseller/RegisterPage";
-import { RegisterSuccessPage }                 from "./pages/reseller/RegisterSuccessPage";
-import { DashboardPage  as ResellerDashboard } from "./pages/reseller/DashboardPage";
-import { CatalogPage }                         from "./pages/reseller/CatalogPage";
-import { MyProductsPage }                      from "./pages/reseller/MyProductsPage";
-import { OrdersPage     as ResellerOrders }    from "./pages/reseller/OrdersPage";
-import { WalletPage }                          from "./pages/reseller/WalletPage";
+import { RegisterPage } from "./pages/reseller/RegisterPage";
+import { RegisterSuccessPage } from "./pages/reseller/RegisterSuccessPage";
+import { DashboardPage as ResellerDashboard } from "./pages/reseller/DashboardPage";
+import { CatalogPage } from "./pages/reseller/CatalogPage";
+import { MyProductsPage } from "./pages/reseller/MyProductsPage";
+import { OrdersPage as ResellerOrders } from "./pages/reseller/OrdersPage";
+import { WalletPage } from "./pages/reseller/WalletPage";
 
-import { ShopPage }       from "./pages/customer/ShopPage";
-import { PaymentPage }    from "./pages/customer/PaymentPage";
+import { ShopPage } from "./pages/customer/ShopPage";
+import { PaymentPage } from "./pages/customer/PaymentPage";
 import { TrackOrderPage } from "./pages/customer/TrackOrderPage";
 
 import { Alert } from "./components/Alert";
-import { T, F, applyTheme }  from "./styles/tokens";
+import { T, F, applyTheme } from "./styles/tokens";
 
 import { adminLogin, adminLogout, resellerLogin, resellerRegister, fetchMe } from "./api/auth";
 import {
@@ -50,17 +50,17 @@ import type { AlertType } from "./types";
 //  AUTH CONTEXT
 // ════════════════════════════════════════════════════════════
 interface SessionUser {
-  id?:      number;
-  email:    string;
-  role:     "admin" | "reseller";
-  name?:    string;
+  id?: number;
+  email: string;
+  role: "admin" | "reseller";
+  name?: string;
   shopSlug?: string;
 }
 
 interface AuthContextType {
-  session:      SessionUser | null;
-  setSession:   (u: SessionUser | null) => void;
-  logout:       () => void;
+  session: SessionUser | null;
+  setSession: (u: SessionUser | null) => void;
+  logout: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -71,7 +71,7 @@ const useAuth = () => useContext(AuthContext)!;
 // ════════════════════════════════════════════════════════════
 type Theme = "dark" | "light";
 interface ThemeContextType { theme: Theme; toggleTheme: () => void; }
-const ThemeContext = createContext<ThemeContextType>({ theme: "light", toggleTheme: () => {} });
+const ThemeContext = createContext<ThemeContextType>({ theme: "light", toggleTheme: () => { } });
 export const useTheme = () => useContext(ThemeContext);
 
 // ════════════════════════════════════════════════════════════
@@ -115,14 +115,14 @@ const ForbiddenPage = () => {
 const AdminLayout = ({ children }: { children: ReactNode }) => {
   const { logout } = useAuth();
   const { toggleTheme, theme } = useTheme();
-  const navigate   = useNavigate();
-  const location   = useLocation();
-  const [pendingCount,    setPendingCount]    = useState(0);
-  const [newOrderCount,   setNewOrderCount]   = useState(0);  // ✅ แจ้งเตือนออเดอร์ใหม่
-  const [lastOrderCount,  setLastOrderCount]  = useState(-1); // ใช้ track จำนวน
-  const [notifToast,      setNotifToast]      = useState<string | null>(null); // ✅ toast popup
-  const [sidebarOpen,     setSidebarOpen]     = useState(false);
-  const [isMobile,        setIsMobile]        = useState(() => window.innerWidth < 768);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [pendingCount, setPendingCount] = useState(0);
+  const [newOrderCount, setNewOrderCount] = useState(0);  // ✅ แจ้งเตือนออเดอร์ใหม่
+  const [lastOrderCount, setLastOrderCount] = useState(-1); // ใช้ track จำนวน
+  const [notifToast, setNotifToast] = useState<string | null>(null); // ✅ toast popup
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
 
   useEffect(() => {
     const onResize = () => setIsMobile(window.innerWidth < 768);
@@ -135,16 +135,16 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
 
   const pageMap: Record<string, any> = {
     "/admin/dashboard": "dashboard",
-    "/admin/products":  "products",
+    "/admin/products": "products",
     "/admin/resellers": "resellers",
-    "/admin/orders":    "orders",
+    "/admin/orders": "orders",
   };
   const currentPage = pageMap[location.pathname] ?? "dashboard";
 
   useEffect(() => {
     fetchAllResellers()
       .then(rs => setPendingCount(rs.filter(r => r.status === "pending").length))
-      .catch(() => {});
+      .catch(() => { });
   }, [location.pathname]);
 
   // ✅ Poll ออเดอร์ใหม่ทุก 30 วิ — Email Notification จำลอง
@@ -164,7 +164,7 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
           lastCount = pending;
           setLastOrderCount(pending);
         })
-        .catch(() => {});
+        .catch(() => { });
     };
     check();
     const interval = setInterval(check, 30000);
@@ -183,10 +183,10 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
 
       {/* Sidebar — fixed drawer บน mobile, static บน desktop */}
       <div style={{
-        position:  isMobile ? "fixed" : "relative",
-        left:      isMobile ? (sidebarOpen ? 0 : -220) : 0,
-        top:       0, bottom: 0,
-        zIndex:    isMobile ? 50 : "auto",
+        position: isMobile ? "fixed" : "relative",
+        left: isMobile ? (sidebarOpen ? 0 : -220) : 0,
+        top: 0, bottom: 0,
+        zIndex: isMobile ? 50 : "auto",
         transition: "left .25s ease",
         flexShrink: 0,
       }}>
@@ -195,7 +195,7 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
           setPage={(p: string) => navigate(`/admin/${p}`)}
           onLogout={logout}
           collapsed={false}
-          setCollapsed={() => {}}
+          setCollapsed={() => { }}
           pendingCount={pendingCount}
           onToggleTheme={toggleTheme}
           theme={theme}
@@ -235,13 +235,13 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
 const ResellerLayout = ({ children, resellerInfo }: { children: ReactNode; resellerInfo: any }) => {
   const { logout } = useAuth();
   const { toggleTheme, theme } = useTheme();
-  const navigate   = useNavigate();
-  const location   = useLocation();
-  const [sidebarOpen,       setSidebarOpen]       = useState(false);
-  const [isMobile,          setIsMobile]          = useState(() => window.innerWidth < 768);
-  const [resellerNotif,     setResellerNotif]     = useState(0);       // ✅ badge
-  const [resellerToast,     setResellerToast]     = useState<string | null>(null); // ✅ toast
-  const [lastShippedCount,  setLastShippedCount]  = useState(-1);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
+  const [resellerNotif, setResellerNotif] = useState(0);       // ✅ badge
+  const [resellerToast, setResellerToast] = useState<string | null>(null); // ✅ toast
+  const [lastShippedCount, setLastShippedCount] = useState(-1);
 
   useEffect(() => {
     const onResize = () => setIsMobile(window.innerWidth < 768);
@@ -268,7 +268,7 @@ const ResellerLayout = ({ children, resellerInfo }: { children: ReactNode; resel
           lastCount = shipped;
           setLastShippedCount(shipped);
         })
-        .catch(() => {});
+        .catch(() => { });
     };
     check();
     const interval = setInterval(check, 30000);
@@ -276,11 +276,11 @@ const ResellerLayout = ({ children, resellerInfo }: { children: ReactNode; resel
   }, [resellerInfo?.id]);
 
   const pageMap: Record<string, any> = {
-    "/reseller/dashboard":   "dashboard",
-    "/reseller/catalog":     "catalog",
+    "/reseller/dashboard": "dashboard",
+    "/reseller/catalog": "catalog",
     "/reseller/my-products": "my-products",
-    "/reseller/orders":      "orders",
-    "/reseller/wallet":      "wallet",
+    "/reseller/orders": "orders",
+    "/reseller/wallet": "wallet",
   };
   const currentPage = pageMap[location.pathname] ?? "dashboard";
 
@@ -294,10 +294,10 @@ const ResellerLayout = ({ children, resellerInfo }: { children: ReactNode; resel
       )}
 
       <div style={{
-        position:  isMobile ? "fixed" : "relative",
-        left:      isMobile ? (sidebarOpen ? 0 : -220) : 0,
+        position: isMobile ? "fixed" : "relative",
+        left: isMobile ? (sidebarOpen ? 0 : -220) : 0,
         top: 0, bottom: 0,
-        zIndex:    isMobile ? 50 : "auto",
+        zIndex: isMobile ? 50 : "auto",
         transition: "left .25s ease",
         flexShrink: 0,
       }}>
@@ -306,7 +306,7 @@ const ResellerLayout = ({ children, resellerInfo }: { children: ReactNode; resel
           setPage={(p: string) => navigate(`/reseller/${p}`)}
           onLogout={logout}
           collapsed={false}
-          setCollapsed={() => {}}
+          setCollapsed={() => { }}
           user={resellerInfo}
           onToggleTheme={toggleTheme}
           theme={theme}
@@ -346,11 +346,11 @@ const ResellerLayout = ({ children, resellerInfo }: { children: ReactNode; resel
 const AdminDashboardConnected = () => {
   const navigate = useNavigate();
   const [dashboard, setDashboard] = useState<AdminDashboardData | null>(null);
-  const [orders,    setOrders]    = useState<OrderAPI[]>([]);
-  const [products,  setProducts]  = useState<ProductAPI[]>([]);
+  const [orders, setOrders] = useState<OrderAPI[]>([]);
+  const [products, setProducts] = useState<ProductAPI[]>([]);
   const [resellers, setResellers] = useState<ResellerAPI[]>([]);
-  const [loading,   setLoading]   = useState(true);
-  const [error,     setError]     = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     setLoading(true);
@@ -364,13 +364,13 @@ const AdminDashboardConnected = () => {
   }, []);
 
   if (loading) return <div style={{ color: T.muted, padding: 40, textAlign: "center", ...F }}>⏳ กำลังโหลด...</div>;
-  if (error)   return <div style={{ color: T.red,   padding: 40, textAlign: "center", ...F }}>❌ {error}</div>;
+  if (error) return <div style={{ color: T.red, padding: 40, textAlign: "center", ...F }}>❌ {error}</div>;
 
   const mappedOrders = orders.map(o => ({
     id: o.orderNumber,
     shopName: o.shopName ?? `Shop #${o.shopId}`,
     customer: o.customerName,
-    totalSale:   Number(o.totalAmount)    ?? 0,
+    totalSale: Number(o.totalAmount) ?? 0,
     totalProfit: Number(o.resellerProfit) ?? 0,
     date: o.createdAt,
     status: o.status,
@@ -384,18 +384,18 @@ const AdminDashboardConnected = () => {
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 14, marginBottom: 28 }}>
         {[
-          { label: "ยอดขายรวม",          value: `฿${Number(dashboard?.totalSales   ?? 0).toLocaleString()}`,  sub: "shipped+completed", accent: "#3fb950", icon: "📈" },
-          { label: "กำไรจ่ายตัวแทน",     value: `฿${Number(dashboard?.totalProfit  ?? 0).toLocaleString()}`,  sub: "บวก Wallet แล้ว",   accent: "#f0883e", icon: "💰" },
-          { label: "ออเดอร์ทั้งหมด",     value: Number(dashboard?.totalOrders   ?? 0),                        sub: `รอ ${dashboard?.pendingOrders ?? 0} รายการ`, accent: "#d29922", icon: "📦" },
-          { label: "รอดำเนินการ",         value: Number(dashboard?.pendingOrders ?? 0),                        sub: "ยังไม่จัดส่ง",       accent: "#f85149", icon: "⏳" },
-          { label: "ตัวแทนอนุมัติแล้ว",  value: Number(dashboard?.totalResellers  ?? 0),                      sub: "Login ได้",          accent: "#58a6ff", icon: "👥" },
-          { label: "ตัวแทนรออนุมัติ",    value: Number(dashboard?.pendingResellers ?? 0),                      sub: "รอตรวจสอบ",          accent: "#bc8cff", icon: "⚠️" },
+          { label: "ยอดขายรวม", value: `฿${Number(dashboard?.totalSales ?? 0).toLocaleString()}`, sub: "shipped+completed", accent: "#3fb950", icon: "📈" },
+          { label: "กำไรจ่ายตัวแทน", value: `฿${Number(dashboard?.totalProfit ?? 0).toLocaleString()}`, sub: "บวก Wallet แล้ว", accent: "#f0883e", icon: "💰" },
+          { label: "ออเดอร์ทั้งหมด", value: Number(dashboard?.totalOrders ?? 0), sub: `รอ ${dashboard?.pendingOrders ?? 0} รายการ`, accent: "#d29922", icon: "📦" },
+          { label: "รอดำเนินการ", value: Number(dashboard?.pendingOrders ?? 0), sub: "ยังไม่จัดส่ง", accent: "#f85149", icon: "⏳" },
+          { label: "ตัวแทนอนุมัติแล้ว", value: Number(dashboard?.totalResellers ?? 0), sub: "Login ได้", accent: "#58a6ff", icon: "👥" },
+          { label: "ตัวแทนรออนุมัติ", value: Number(dashboard?.pendingResellers ?? 0), sub: "รอตรวจสอบ", accent: "#bc8cff", icon: "⚠️" },
           { label: "รายได้ Admin (สุทธิ)", value: `฿${(Number(dashboard?.totalSales ?? 0) - Number(dashboard?.totalProfit ?? 0)).toLocaleString()}`, sub: "ยอดขาย − กำไรตัวแทน", accent: "#58a6ff", icon: "🏦" },
         ].map(s => (
           <div key={s.label} style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: 10, padding: "18px 20px", position: "relative", overflow: "hidden" }}>
             <div style={{ position: "absolute", right: 14, top: 12, fontSize: 28, opacity: .15 }}>{s.icon}</div>
             <div style={{ color: T.muted, fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".07em", marginBottom: 8, ...F }}>{s.label}</div>
-            <div style={{ color: T.text,  fontSize: 26, fontWeight: 700, ...F }}>{s.value}</div>
+            <div style={{ color: T.text, fontSize: 26, fontWeight: 700, ...F }}>{s.value}</div>
             <div style={{ color: T.muted, fontSize: 12, marginTop: 4, ...F }}>{s.sub}</div>
             <div style={{ height: 2, background: `linear-gradient(90deg,${s.accent},transparent)`, borderRadius: 2, marginTop: 14 }} />
           </div>
@@ -406,14 +406,14 @@ const AdminDashboardConnected = () => {
       {(() => {
         const adminChartMap = new Map<string, { sale: number; profit: number; net: number }>();
         mappedOrders
-          .filter(o => ["shipped","completed"].includes(o.status))
+          .filter(o => ["shipped", "completed"].includes(o.status))
           .forEach(o => {
             const day = new Date(o.date).toLocaleDateString("th-TH", { day: "2-digit", month: "short" });
             const prev = adminChartMap.get(day) ?? { sale: 0, profit: 0, net: 0 };
             adminChartMap.set(day, {
-              sale:   prev.sale   + Number(o.totalSale),
+              sale: prev.sale + Number(o.totalSale),
               profit: prev.profit + Number(o.totalProfit ?? 0),
-              net:    prev.net    + Number(o.totalSale) - Number(o.totalProfit ?? 0),
+              net: prev.net + Number(o.totalSale) - Number(o.totalProfit ?? 0),
             });
           });
         const adminChartDays = [...adminChartMap.entries()]
@@ -484,7 +484,7 @@ const AdminDashboardConnected = () => {
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr style={{ background: T.surface2 }}>
-                  {["เลขออเดอร์","ชื่อร้าน","ลูกค้า","ยอด","กำไร","สถานะ"].map(h => (
+                  {["เลขออเดอร์", "ชื่อร้าน", "ลูกค้า", "ยอด", "กำไร", "สถานะ"].map(h => (
                     <th key={h} style={{ padding: "10px 14px", textAlign: "left", color: T.muted, fontSize: 11, fontWeight: 700, textTransform: "uppercase", ...F }}>{h}</th>
                   ))}
                 </tr>
@@ -494,7 +494,7 @@ const AdminDashboardConnected = () => {
                   .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
                   .slice(0, 5)
                   .map(o => {
-                    const isDone = ["shipped","completed"].includes(o.status);
+                    const isDone = ["shipped", "completed"].includes(o.status);
                     return (
                       <tr key={o.id} style={{ borderTop: `1px solid ${T.border2}` }}>
                         <td style={{ padding: "12px 14px", color: T.accent, fontWeight: 600, fontSize: 12, ...F }}>{o.id}</td>
@@ -503,8 +503,8 @@ const AdminDashboardConnected = () => {
                         <td style={{ padding: "12px 14px", color: T.green, fontWeight: 700, fontSize: 13, ...F }}>฿{Number(o.totalSale).toLocaleString()}</td>
                         <td style={{ padding: "12px 14px", color: isDone ? T.orange : T.dim, fontWeight: isDone ? 700 : 400, fontSize: 13, ...F }}>{isDone ? `฿${Number(o.totalProfit).toLocaleString()}` : "—"}</td>
                         <td style={{ padding: "12px 14px" }}>
-                          <span style={{ background: o.status==="pending" ? "rgba(210,153,34,.15)" : o.status==="shipped" ? "rgba(88,166,255,.12)" : "rgba(188,140,255,.12)", color: o.status==="pending" ? T.yellow : o.status==="shipped" ? T.accent : T.purple, border: `1px solid ${o.status==="pending" ? "rgba(210,153,34,.4)" : o.status==="shipped" ? "rgba(88,166,255,.35)" : "rgba(188,140,255,.35)"}`, borderRadius: 6, padding: "3px 10px", fontSize: 12, fontWeight: 600, ...F }}>
-                            {o.status==="pending" ? "รออนุมัติ" : o.status==="shipped" ? "จัดส่งแล้ว" : "เสร็จสมบูรณ์"}
+                          <span style={{ background: o.status === "pending" ? "rgba(210,153,34,.15)" : o.status === "shipped" ? "rgba(88,166,255,.12)" : "rgba(188,140,255,.12)", color: o.status === "pending" ? T.yellow : o.status === "shipped" ? T.accent : T.purple, border: `1px solid ${o.status === "pending" ? "rgba(210,153,34,.4)" : o.status === "shipped" ? "rgba(88,166,255,.35)" : "rgba(188,140,255,.35)"}`, borderRadius: 6, padding: "3px 10px", fontSize: 12, fontWeight: 600, ...F }}>
+                            {o.status === "pending" ? "รออนุมัติ" : o.status === "shipped" ? "จัดส่งแล้ว" : "เสร็จสมบูรณ์"}
                           </span>
                         </td>
                       </tr>
@@ -607,11 +607,11 @@ const AdminDashboardConnected = () => {
 //  ADMIN PRODUCTS (connected)
 // ════════════════════════════════════════════════════════════
 const AdminProductsConnected = () => {
-  const navigate  = useNavigate();
+  const navigate = useNavigate();
   const [products, setProductsState] = useState<ProductAPI[]>([]);
-  const [orders,   setOrders]        = useState<OrderAPI[]>([]);
-  const [loading,  setLoading]       = useState(true);
-  const [error,    setError]         = useState("");
+  const [orders, setOrders] = useState<OrderAPI[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const load = useCallback(() => {
     setLoading(true);
@@ -624,7 +624,7 @@ const AdminProductsConnected = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) return <div style={{ color: T.muted, padding: 40, textAlign: "center", ...F }}>⏳ กำลังโหลด...</div>;
-  if (error)   return <div style={{ color: T.red,   padding: 40, textAlign: "center", ...F }}>❌ {error}</div>;
+  if (error) return <div style={{ color: T.red, padding: 40, textAlign: "center", ...F }}>❌ {error}</div>;
 
   const mappedProducts = products.map(p => ({
     id: p.id, name: p.name, imagePreview: p.imageUrl ?? null,
@@ -671,8 +671,8 @@ const AdminProductsConnected = () => {
 // ════════════════════════════════════════════════════════════
 const AdminResellersConnected = () => {
   const [resellers, setResellersState] = useState<ResellerAPI[]>([]);
-  const [loading,   setLoading]        = useState(true);
-  const [error,     setError]          = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const load = useCallback(() => {
     setLoading(true);
@@ -685,7 +685,7 @@ const AdminResellersConnected = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) return <div style={{ color: T.muted, padding: 40, textAlign: "center", ...F }}>⏳ กำลังโหลด...</div>;
-  if (error)   return <div style={{ color: T.red,   padding: 40, textAlign: "center", ...F }}>❌ {error}</div>;
+  if (error) return <div style={{ color: T.red, padding: 40, textAlign: "center", ...F }}>❌ {error}</div>;
 
   // เรียงจากใหม่ → เก่า (id มากสุดขึ้นบน = สมัครล่าสุด)
   const sorted = [...resellers].sort((a, b) => b.id - a.id);
@@ -721,9 +721,9 @@ const AdminResellersConnected = () => {
 //  ✅ shopName, ส่งไป OrdersPage ที่มี pagination + sort
 // ════════════════════════════════════════════════════════════
 const AdminOrdersConnected = () => {
-  const [orders,  setOrdersState] = useState<OrderAPI[]>([]);
-  const [loading, setLoading]     = useState(true);
-  const [error,   setError]       = useState("");
+  const [orders, setOrdersState] = useState<OrderAPI[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const load = useCallback(() => {
     setLoading(true);
@@ -736,7 +736,7 @@ const AdminOrdersConnected = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) return <div style={{ color: T.muted, padding: 40, textAlign: "center", ...F }}>⏳ กำลังโหลด...</div>;
-  if (error)   return <div style={{ color: T.red,   padding: 40, textAlign: "center", ...F }}>❌ {error}</div>;
+  if (error) return <div style={{ color: T.red, padding: 40, textAlign: "center", ...F }}>❌ {error}</div>;
 
   const mapped = orders.map(o => ({
     id: o.orderNumber, resellerId: 0, resellerName: "", shopName: o.shopName ?? `Shop #${o.shopId}`,
@@ -765,7 +765,7 @@ const AdminOrdersConnected = () => {
       if (!old || old.status === n.status) return;
       const backendId = orders.find(o => o.orderNumber === n.id)?.id;
       if (!backendId) return;
-      if (n.status === "shipped")   shipOrder(backendId).then(load).catch(e => alert(e.message));
+      if (n.status === "shipped") shipOrder(backendId).then(load).catch(e => alert(e.message));
       if (n.status === "completed") completeOrder(backendId).then(load).catch(e => alert(e.message));
     });
     setOrdersState(next.map((n: any) => ({
@@ -785,13 +785,13 @@ const AdminOrdersConnected = () => {
 // ════════════════════════════════════════════════════════════
 const LoginPage = ({ setSession }: { setSession: (u: SessionUser) => void }) => {
   const navigate = useNavigate();
-  const [email,     setEmail]     = useState("");
-  const [pass,      setPass]      = useState("");
-  const [loading,   setLoading]   = useState(false);
-  const [showPw,    setShowPw]    = useState(false);
-  const [error,     setError]     = useState("");
+  const [email, setEmail] = useState("");
+  const [pass, setPass] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [showPw, setShowPw] = useState(false);
+  const [error, setError] = useState("");
   const [statusMsg, setStatusMsg] = useState<{ type: AlertType; msg: string } | null>(null);
-  const [shops,     setShops]     = useState<{ name: string; slug: string }[]>([]);
+  const [shops, setShops] = useState<{ name: string; slug: string }[]>([]);
 
   // ✅ ดึงรายชื่อร้านที่ approved จาก public endpoint
   useEffect(() => {
@@ -800,7 +800,7 @@ const LoginPage = ({ setSession }: { setSession: (u: SessionUser) => void }) => 
       .then((data: { shopName: string; shopSlug: string }[]) =>
         setShops(data.map(s => ({ name: s.shopName, slug: s.shopSlug })))
       )
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const submit = async () => {
@@ -890,7 +890,7 @@ const LoginPage = ({ setSession }: { setSession: (u: SessionUser) => void }) => 
 
         {/* Stats */}
         <div style={{ display: "flex", gap: 32, position: "relative", zIndex: 1 }}>
-          {[["500+","ตัวแทน"],["10K+","ออเดอร์"],["฿2M+","ยอดขาย"]].map(([v,l]) => (
+          {[["500+", "ตัวแทน"], ["10K+", "ออเดอร์"], ["฿2M+", "ยอดขาย"]].map(([v, l]) => (
             <div key={l}>
               <div style={{ color: "#e6edf3", fontWeight: 700, fontSize: 20 }}>{v}</div>
               <div style={{ color: "#484f58", fontSize: 12 }}>{l}</div>
@@ -906,7 +906,7 @@ const LoginPage = ({ setSession }: { setSession: (u: SessionUser) => void }) => 
           <h1 style={{ color: "#1f2328", fontSize: 26, fontWeight: 700, margin: "0 0 6px" }}>ยินดีต้อนรับกลับ</h1>
           <p style={{ color: "#57606a", fontSize: 14, margin: "0 0 32px" }}>เข้าสู่ระบบเพื่อจัดการร้านของคุณ</p>
 
-          {error     && <Alert type="error"          message={error}         onClose={() => setError("")} />}
+          {error && <Alert type="error" message={error} onClose={() => setError("")} />}
           {statusMsg && <Alert type={statusMsg.type} message={statusMsg.msg} onClose={() => setStatusMsg(null)} />}
 
           <div style={{ marginBottom: 16 }}>
@@ -981,7 +981,7 @@ const RegisterPageConnected = () => {
 //  RESELLER HOOK
 // ════════════════════════════════════════════════════════════
 const useResellerInfo = (session: SessionUser) => {
-  const [info,    setInfo]    = useState<any>(null);
+  const [info, setInfo] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const { setSession } = useAuth();
 
@@ -1017,15 +1017,15 @@ const useResellerInfo = (session: SessionUser) => {
 const ResellerDashboardConnected = ({ session }: { session: SessionUser }) => {
   const { info, loading: infoLoading } = useResellerInfo(session);
   const [shopProducts, setShopProducts] = useState<ResellerProductAPI[]>([]);
-  const [orders,       setOrders]       = useState<any[]>([]);
-  const [wallet,       setWallet]       = useState<WalletAPI | null>(null);
-  const [loading,      setLoading]      = useState(true);
+  const [orders, setOrders] = useState<any[]>([]);
+  const [wallet, setWallet] = useState<WalletAPI | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!info?.id) return;
     Promise.all([fetchMyProducts(info.id), fetchResellerOrders(info.id), fetchWallet(info.id)])
       .then(([prods, ords, wal]) => { setShopProducts(prods); setOrders(ords); setWallet(wal); })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => setLoading(false));
   }, [info?.id]);
 
@@ -1049,7 +1049,7 @@ const ResellerDashboardConnected = ({ session }: { session: SessionUser }) => {
   walletEntries.forEach(w => profitByOrderNum.set(w.orderId, w.profit));
 
   const mappedOrders = orders.map(o => {
-    const key    = o.orderNumber ?? String(o.orderId);
+    const key = o.orderNumber ?? String(o.orderId);
     const profit = profitByOrderNum.get(key) ?? 0;
     return {
       id: key,                                        // ← เลขออเดอร์จริง
@@ -1059,7 +1059,7 @@ const ResellerDashboardConnected = ({ session }: { session: SessionUser }) => {
       product: o.productName ?? "", productId: 0,
       items: o.productName ? [{ productName: o.productName, qty: o.quantity ?? 0, sellingPrice: o.sellingPrice ?? 0, cost: 0 }] : [],
       qty: o.quantity ?? 0, salePrice: o.sellingPrice ?? 0,
-      totalSale:   Number(o.totalAmount ?? 0),         // ← ยอดขายจริง
+      totalSale: Number(o.totalAmount ?? 0),         // ← ยอดขายจริง
       totalProfit: profit, cost: 0,
       date: o.createdAt ?? new Date().toISOString(),   // ← วันที่จริง
       status: o.status as any,
@@ -1069,7 +1069,7 @@ const ResellerDashboardConnected = ({ session }: { session: SessionUser }) => {
   // ── Reseller chart data — group by วันที่ ────────────────
   const resellerChartMap = new Map<string, { sale: number; profit: number }>();
   mappedOrders
-    .filter(o => ["shipped","completed"].includes(o.status))
+    .filter(o => ["shipped", "completed"].includes(o.status))
     .forEach(o => {
       const day = new Date(o.date).toLocaleDateString("th-TH", { day: "2-digit", month: "short" });
       const profit = walletEntries.find((w: any) => w.orderId === o.id)?.profit ?? Number(o.totalProfit ?? 0);
@@ -1128,15 +1128,15 @@ const ResellerDashboardConnected = ({ session }: { session: SessionUser }) => {
 
 const CatalogPageConnected = ({ session }: { session: SessionUser }) => {
   const { info, loading: infoLoading } = useResellerInfo(session);
-  const [catalog,    setCatalog]    = useState<CatalogProductAPI[]>([]);
+  const [catalog, setCatalog] = useState<CatalogProductAPI[]>([]);
   const [myProducts, setMyProducts] = useState<ResellerProductAPI[]>([]);
-  const [loading,    setLoading]    = useState(true);
+  const [loading, setLoading] = useState(true);
 
   const load = useCallback(() => {
     if (!info?.id) return;
     Promise.all([fetchCatalog(), fetchMyProducts(info.id)])
       .then(([cat, mine]) => { setCatalog(cat); setMyProducts(mine); })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => setLoading(false));
   }, [info?.id]);
 
@@ -1172,14 +1172,14 @@ const CatalogPageConnected = ({ session }: { session: SessionUser }) => {
 const MyProductsConnected = ({ session }: { session: SessionUser }) => {
   const { info, loading: infoLoading } = useResellerInfo(session);
   const [myProducts, setMyProducts] = useState<ResellerProductAPI[]>([]);
-  const [catalog,    setCatalog]    = useState<CatalogProductAPI[]>([]);
-  const [loading,    setLoading]    = useState(true);
+  const [catalog, setCatalog] = useState<CatalogProductAPI[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const load = useCallback(() => {
     if (!info?.id) return;
     Promise.all([fetchMyProducts(info.id), fetchCatalog()])
       .then(([mine, cat]) => { setMyProducts(mine); setCatalog(cat); })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => setLoading(false));
   }, [info?.id]);
 
@@ -1225,15 +1225,15 @@ const MyProductsConnected = ({ session }: { session: SessionUser }) => {
 
 const ResellerOrdersConnected = ({ session }: { session: SessionUser }) => {
   const { info, loading: infoLoading } = useResellerInfo(session);
-  const [orders,  setOrders]  = useState<any[]>([]);
-  const [wallet,  setWallet]  = useState<WalletAPI | null>(null);
+  const [orders, setOrders] = useState<any[]>([]);
+  const [wallet, setWallet] = useState<WalletAPI | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!info?.id) return;
     Promise.all([fetchResellerOrders(info.id), fetchWallet(info.id)])
       .then(([ords, wal]) => { setOrders(ords); setWallet(wal); })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => setLoading(false));
   }, [info?.id]);
 
@@ -1247,14 +1247,14 @@ const ResellerOrdersConnected = ({ session }: { session: SessionUser }) => {
   });
 
   const mappedOrders = orders.map(o => {
-    const key    = o.orderNumber ?? String(o.orderId);
+    const key = o.orderNumber ?? String(o.orderId);
     const profit = profitByOrderNum.get(key) ?? 0;
     return {
       id: key,                                          // ← เลขออเดอร์จริง
       resellerId: info.id,
       resellerName: info.name, shopName: info.shopName,
       customer: o.customerName,
-      phone:   o.customerPhone   ?? "",   // ✅ เบอร์โทรจริง
+      phone: o.customerPhone ?? "",   // ✅ เบอร์โทรจริง
       address: o.shippingAddress ?? "",   // ✅ ที่อยู่จริง
       product: o.productName ?? "", productId: 0,
       items: (o.items ?? []).map((i: any) => ({
@@ -1264,7 +1264,7 @@ const ResellerOrdersConnected = ({ session }: { session: SessionUser }) => {
         cost: 0,
       })),
       qty: o.quantity ?? 0, salePrice: o.sellingPrice ?? 0,
-      totalSale:   Number(o.totalAmount ?? 0),
+      totalSale: Number(o.totalAmount ?? 0),
       totalProfit: profit, cost: 0,
       date: o.createdAt ?? new Date().toISOString(),
       status: o.status as any,
@@ -1276,12 +1276,12 @@ const ResellerOrdersConnected = ({ session }: { session: SessionUser }) => {
 
 const WalletPageConnected = ({ session }: { session: SessionUser }) => {
   const { info, loading: infoLoading } = useResellerInfo(session);
-  const [wallet,  setWallet]  = useState<WalletAPI | null>(null);
+  const [wallet, setWallet] = useState<WalletAPI | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!info?.id) return;
-    fetchWallet(info.id).then(setWallet).catch(() => {}).finally(() => setLoading(false));
+    fetchWallet(info.id).then(setWallet).catch(() => { }).finally(() => setLoading(false));
   }, [info?.id]);
 
   if (infoLoading || loading) return <div style={{ color: T.muted, padding: 40, textAlign: "center", ...F }}>⏳ กำลังโหลด...</div>;
@@ -1301,11 +1301,11 @@ const WalletPageConnected = ({ session }: { session: SessionUser }) => {
 // ════════════════════════════════════════════════════════════
 const ShopPageConnected = () => {
   const { slug } = useParams<{ slug: string }>();
-  const nav      = useNavigate();
+  const nav = useNavigate();
   const [products, setProducts] = useState<ShopProductAPI[]>([]);
-  const [shopId,   setShopId]   = useState<number>(0);
+  const [shopId, setShopId] = useState<number>(0);
   const [shopName, setShopName] = useState<string>("");
-  const [loading,  setLoading]  = useState(true);
+  const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
@@ -1319,7 +1319,7 @@ const ShopPageConnected = () => {
     ])
       .then(([prods, info]) => {
         setProducts(prods);
-        if (info?.id)   setShopId(info.id);
+        if (info?.id) setShopId(info.id);
         if (info?.name) setShopName(info.name);
       })
       .catch(() => setNotFound(true))
@@ -1343,13 +1343,13 @@ const ShopPageConnected = () => {
 
   const handlePlaceOrder = async (cartItems: any[], form: any) => {
     const orderNumber = await createOrder({
-      shop_id:          shopId,
-      customer_name:    form.name,
-      customer_phone:   form.phone,
+      shop_id: shopId,
+      customer_name: form.name,
+      customer_phone: form.phone,
       shipping_address: form.address,
       items: cartItems.map((c: any) => ({
         product_id: c.product.productId,
-        quantity:   c.qty,
+        quantity: c.qty,
       })),
     });
     nav(`/shop/${slug}/payment/${orderNumber}`);
@@ -1375,15 +1375,15 @@ const ShopPageConnected = () => {
 //  TRACK ORDER PAGE (connected)
 // ════════════════════════════════════════════════════════════
 const TrackOrderPageConnected = () => {
-  const [searchParams]            = useSearchParams();
+  const [searchParams] = useSearchParams();
   const [orderData, setOrderData] = useState<TrackOrderAPI | null>(null);
-  const [loading,   setLoading]   = useState(false);
+  const [loading, setLoading] = useState(false);
   const orderNumber = searchParams.get("orderId");
 
   useEffect(() => {
     if (!orderNumber) return;
     setLoading(true);
-    trackOrder(orderNumber).then(setOrderData).catch(() => {}).finally(() => setLoading(false));
+    trackOrder(orderNumber).then(setOrderData).catch(() => { }).finally(() => setLoading(false));
   }, [orderNumber]);
 
   const fakeOrders = orderData ? [{
@@ -1403,13 +1403,13 @@ const TrackOrderPageConnected = () => {
 //  ADMIN PRODUCT FORM
 // ════════════════════════════════════════════════════════════
 const AdminProductFormConnected = ({ mode }: { mode: "add" | "edit" }) => {
-  const navigate  = useNavigate();
-  const { id }    = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { id } = useParams<{ id: string }>();
   const [product, setProduct] = useState<ProductAPI | null>(null);
-  const [orders,  setOrders]  = useState<OrderAPI[]>([]);
+  const [orders, setOrders] = useState<OrderAPI[]>([]);
   const [loading, setLoading] = useState(mode === "edit");
-  const [saving,  setSaving]  = useState(false);
-  const [error,   setError]   = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (mode === "edit" && id) {
@@ -1422,12 +1422,12 @@ const AdminProductFormConnected = ({ mode }: { mode: "add" | "edit" }) => {
         .catch(e => setError(e.message))
         .finally(() => setLoading(false));
     } else {
-      fetchAllOrders().then(setOrders).catch(() => {});
+      fetchAllOrders().then(setOrders).catch(() => { });
     }
   }, [mode, id]);
 
   if (loading) return <div style={{ color: T.muted, padding: 40, textAlign: "center", ...F }}>⏳ กำลังโหลด...</div>;
-  if (error)   return <div style={{ color: T.red,   padding: 40, textAlign: "center", ...F }}>❌ {error}</div>;
+  if (error) return <div style={{ color: T.red, padding: 40, textAlign: "center", ...F }}>❌ {error}</div>;
 
   const mappedProduct = product ? {
     id: product.id, name: product.name, imagePreview: product.imageUrl ?? null,
@@ -1472,7 +1472,6 @@ const AdminProductFormConnected = ({ mode }: { mode: "add" | "edit" }) => {
         </button>
         <div>
           <h2 style={{ color: T.text, fontSize: 20, fontWeight: 700, margin: 0, ...F }}>{mode === "add" ? "เพิ่มสินค้าใหม่" : "แก้ไขสินค้า"}</h2>
-          <p style={{ color: T.muted, fontSize: 12, margin: "2px 0 0", ...F }}>URL: {mode === "add" ? "/admin/products/add" : `/admin/products/edit/${id}`}</p>
         </div>
       </div>
       {error && <div style={{ color: T.red, marginBottom: 16, ...F }}>❌ {error}</div>}
@@ -1505,10 +1504,10 @@ const ProductFormModalInline = ({ product, orders, onSave, saving }: { product: 
 
   const validate = () => {
     const e: Record<string, string> = {};
-    if (!form.name.trim())             e.name     = "กรุณากรอกชื่อสินค้า";
-    if (!form.cost || +form.cost <= 0) e.cost     = "ราคาทุนต้องมากกว่า 0";
-    if (!form.minPrice)                e.minPrice = "กรุณากรอกราคาขั้นต่ำ";
-    if (+form.minPrice < +form.cost)   e.minPrice = "ราคาขั้นต่ำ < ราคาทุน ไม่ได้ (BR-07)";
+    if (!form.name.trim()) e.name = "กรุณากรอกชื่อสินค้า";
+    if (!form.cost || +form.cost <= 0) e.cost = "ราคาทุนต้องมากกว่า 0";
+    if (!form.minPrice) e.minPrice = "กรุณากรอกราคาขั้นต่ำ";
+    if (+form.minPrice < +form.cost) e.minPrice = "ราคาขั้นต่ำ < ราคาทุน ไม่ได้ (BR-07)";
     if (form.stock === "" || +form.stock < 0) e.stock = "สต็อกต้อง >= 0";
     return e;
   };
@@ -1581,11 +1580,11 @@ const PaymentPageConnected = () => {
   const { slug, orderId } = useParams<{ slug: string; orderId: string }>();
   const nav = useNavigate();
   const [orderData, setOrderData] = useState<TrackOrderAPI | null>(null);
-  const [loading,   setLoading]   = useState(true);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!orderId) return;
-    trackOrder(orderId).then(setOrderData).catch(() => {}).finally(() => setLoading(false));
+    trackOrder(orderId).then(setOrderData).catch(() => { }).finally(() => setLoading(false));
   }, [orderId]);
 
   if (loading) return <div style={{ color: T.muted, padding: 40, textAlign: "center", ...F }}>⏳ กำลังโหลด...</div>;
@@ -1615,9 +1614,9 @@ const PaymentPageConnected = () => {
 // ════════════════════════════════════════════════════════════
 //  APP ROOT
 // ════════════════════════════════════════════════════════════
-const SESSION_KEY       = "rms_session";
-const THEME_KEY_ADMIN   = "rms_theme_admin";
-const THEME_KEY_RESELLER= "rms_theme_reseller";
+const SESSION_KEY = "rms_session";
+const THEME_KEY_ADMIN = "rms_theme_admin";
+const THEME_KEY_RESELLER = "rms_theme_reseller";
 
 export default function App() {
   const [session, setSessionState] = useState<SessionUser | null>(() => {
@@ -1626,19 +1625,19 @@ export default function App() {
   });
 
   // ── Theme แยกตาม role — default เป็น "light" เสมอ ──────
-  const [adminTheme,    setAdminTheme]    = useState<Theme>(() =>
-    (localStorage.getItem(THEME_KEY_ADMIN)    as Theme) ?? "light"
+  const [adminTheme, setAdminTheme] = useState<Theme>(() =>
+    (localStorage.getItem(THEME_KEY_ADMIN) as Theme) ?? "light"
   );
   const [resellerTheme, setResellerTheme] = useState<Theme>(() =>
     (localStorage.getItem(THEME_KEY_RESELLER) as Theme) ?? "light"
   );
 
   // role ปัจจุบัน → เลือก theme ที่จะ apply
-  const currentRole  = session?.role ?? null;
+  const currentRole = session?.role ?? null;
   const activeTheme: Theme =
-    currentRole === "admin"    ? adminTheme    :
-    currentRole === "reseller" ? resellerTheme :
-    "light"; // หน้าลูกค้า/login/register → light เสมอ
+    currentRole === "admin" ? adminTheme :
+      currentRole === "reseller" ? resellerTheme :
+        "light"; // หน้าลูกค้า/login/register → light เสมอ
 
   useEffect(() => {
     applyTheme(activeTheme);
@@ -1662,12 +1661,12 @@ export default function App() {
   const setSession = (u: SessionUser | null) => {
     setSessionState(u);
     if (u) localStorage.setItem(SESSION_KEY, JSON.stringify(u));
-    else   localStorage.removeItem(SESSION_KEY);
+    else localStorage.removeItem(SESSION_KEY);
   };
 
   // ✅ logout → /login เสมอ
   const logout = async () => {
-    try { await adminLogout(); } catch {}
+    try { await adminLogout(); } catch { }
     setSession(null);
     navigate("/login");
   };
@@ -1680,43 +1679,43 @@ export default function App() {
 
   return (
     <ThemeContext.Provider value={{ theme: activeTheme, toggleTheme }}>
-    <AuthContext.Provider value={{ session, setSession, logout }}>
-      <Routes>
-        <Route path="/" element={
-          session?.role === "admin"    ? <Navigate to="/admin/dashboard"    replace /> :
-          session?.role === "reseller" ? <Navigate to="/reseller/dashboard" replace /> :
-                                         <Navigate to="/login"              replace />
-        } />
+      <AuthContext.Provider value={{ session, setSession, logout }}>
+        <Routes>
+          <Route path="/" element={
+            session?.role === "admin" ? <Navigate to="/admin/dashboard" replace /> :
+              session?.role === "reseller" ? <Navigate to="/reseller/dashboard" replace /> :
+                <Navigate to="/login" replace />
+          } />
 
-        {/* ✅ หน้า Login เดียว — ใช้ได้ทั้ง Admin และ Reseller */}
-        <Route path="/login"       element={session ? <Navigate to={session.role === "admin" ? "/admin/dashboard" : "/reseller/dashboard"} replace /> : <LoginPage setSession={setSession} />} />
-        <Route path="/admin/login" element={<Navigate to="/login" replace />} />
+          {/* ✅ หน้า Login เดียว — ใช้ได้ทั้ง Admin และ Reseller */}
+          <Route path="/login" element={session ? <Navigate to={session.role === "admin" ? "/admin/dashboard" : "/reseller/dashboard"} replace /> : <LoginPage setSession={setSession} />} />
+          <Route path="/admin/login" element={<Navigate to="/login" replace />} />
 
-        <Route path="/register"         element={<RegisterPageConnected />} />
-        <Route path="/register/success" element={<RegisterSuccessPage onGoLogin={() => navigate("/login")} />} />
+          <Route path="/register" element={<RegisterPageConnected />} />
+          <Route path="/register/success" element={<RegisterSuccessPage onGoLogin={() => navigate("/login")} />} />
 
-        <Route path="/admin/forbidden"          element={<ForbiddenPage />} />
-        <Route path="/admin/dashboard"          element={<RequireAdmin><AdminLayout><AdminDashboardConnected /></AdminLayout></RequireAdmin>} />
-        <Route path="/admin/products"           element={<RequireAdmin><AdminLayout><AdminProductsConnected  /></AdminLayout></RequireAdmin>} />
-        <Route path="/admin/products/add"       element={<RequireAdmin><AdminLayout><AdminProductFormConnected mode="add"  /></AdminLayout></RequireAdmin>} />
-        <Route path="/admin/products/edit/:id"  element={<RequireAdmin><AdminLayout><AdminProductFormConnected mode="edit" /></AdminLayout></RequireAdmin>} />
-        <Route path="/admin/resellers"          element={<RequireAdmin><AdminLayout><AdminResellersConnected /></AdminLayout></RequireAdmin>} />
-        <Route path="/admin/orders"             element={<RequireAdmin><AdminLayout><AdminOrdersConnected    /></AdminLayout></RequireAdmin>} />
+          <Route path="/admin/forbidden" element={<ForbiddenPage />} />
+          <Route path="/admin/dashboard" element={<RequireAdmin><AdminLayout><AdminDashboardConnected /></AdminLayout></RequireAdmin>} />
+          <Route path="/admin/products" element={<RequireAdmin><AdminLayout><AdminProductsConnected /></AdminLayout></RequireAdmin>} />
+          <Route path="/admin/products/add" element={<RequireAdmin><AdminLayout><AdminProductFormConnected mode="add" /></AdminLayout></RequireAdmin>} />
+          <Route path="/admin/products/edit/:id" element={<RequireAdmin><AdminLayout><AdminProductFormConnected mode="edit" /></AdminLayout></RequireAdmin>} />
+          <Route path="/admin/resellers" element={<RequireAdmin><AdminLayout><AdminResellersConnected /></AdminLayout></RequireAdmin>} />
+          <Route path="/admin/orders" element={<RequireAdmin><AdminLayout><AdminOrdersConnected /></AdminLayout></RequireAdmin>} />
 
-        <Route path="/reseller/dashboard"   element={<RequireReseller><ResellerLayout resellerInfo={resellerInfo}><ResellerDashboardConnected session={session!} /></ResellerLayout></RequireReseller>} />
-        <Route path="/reseller/catalog"     element={<RequireReseller><ResellerLayout resellerInfo={resellerInfo}><CatalogPageConnected        session={session!} /></ResellerLayout></RequireReseller>} />
-        <Route path="/reseller/my-products" element={<RequireReseller><ResellerLayout resellerInfo={resellerInfo}><MyProductsConnected          session={session!} /></ResellerLayout></RequireReseller>} />
-        <Route path="/reseller/orders"      element={<RequireReseller><ResellerLayout resellerInfo={resellerInfo}><ResellerOrdersConnected      session={session!} /></ResellerLayout></RequireReseller>} />
-        <Route path="/reseller/wallet"      element={<RequireReseller><ResellerLayout resellerInfo={resellerInfo}><WalletPageConnected           session={session!} /></ResellerLayout></RequireReseller>} />
+          <Route path="/reseller/dashboard" element={<RequireReseller><ResellerLayout resellerInfo={resellerInfo}><ResellerDashboardConnected session={session!} /></ResellerLayout></RequireReseller>} />
+          <Route path="/reseller/catalog" element={<RequireReseller><ResellerLayout resellerInfo={resellerInfo}><CatalogPageConnected session={session!} /></ResellerLayout></RequireReseller>} />
+          <Route path="/reseller/my-products" element={<RequireReseller><ResellerLayout resellerInfo={resellerInfo}><MyProductsConnected session={session!} /></ResellerLayout></RequireReseller>} />
+          <Route path="/reseller/orders" element={<RequireReseller><ResellerLayout resellerInfo={resellerInfo}><ResellerOrdersConnected session={session!} /></ResellerLayout></RequireReseller>} />
+          <Route path="/reseller/wallet" element={<RequireReseller><ResellerLayout resellerInfo={resellerInfo}><WalletPageConnected session={session!} /></ResellerLayout></RequireReseller>} />
 
-        <Route path="/shop/:slug"                  element={<ShopPageConnected />} />
-        <Route path="/shop/:slug/checkout"         element={<Navigate to={`/shop/${window.location.pathname.split("/")[2]}`} replace />} />
-        <Route path="/shop/:slug/payment/:orderId" element={<PaymentPageConnected />} />
-        <Route path="/track-order"                 element={<TrackOrderPageConnected />} />
+          <Route path="/shop/:slug" element={<ShopPageConnected />} />
+          <Route path="/shop/:slug/checkout" element={<Navigate to={`/shop/${window.location.pathname.split("/")[2]}`} replace />} />
+          <Route path="/shop/:slug/payment/:orderId" element={<PaymentPageConnected />} />
+          <Route path="/track-order" element={<TrackOrderPageConnected />} />
 
-        <Route path="*" element={<Navigate to="/login" replace />} />
-      </Routes>
-    </AuthContext.Provider>
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      </AuthContext.Provider>
     </ThemeContext.Provider>
   );
 }
