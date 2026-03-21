@@ -793,14 +793,14 @@ const LoginPage = ({ setSession }: { setSession: (u: SessionUser) => void }) => 
   const [showPw,    setShowPw]    = useState(false);
   const [error,     setError]     = useState("");
   const [statusMsg, setStatusMsg] = useState<{ type: AlertType; msg: string } | null>(null);
-  const [shops,     setShops]     = useState<{ name: string; slug: string }[]>([]);
+  const [shops,     setShops]     = useState<{ name: string; slug: string; productCount?: number }[]>([]);
 
   // ✅ ดึงรายชื่อร้านที่ approved จาก public endpoint
   useEffect(() => {
     fetch("/api/shop/all/approved")
       .then(r => r.ok ? r.json() : [])
-      .then((data: { shopName: string; shopSlug: string }[]) =>
-        setShops(data.map(s => ({ name: s.shopName, slug: s.shopSlug })))
+      .then((data: { shopName: string; shopSlug: string; productCount?: number }[]) =>
+        setShops(data.map(s => ({ name: s.shopName, slug: s.shopSlug, productCount: s.productCount })))
       )
       .catch(() => {});
   }, []);
@@ -845,59 +845,42 @@ const LoginPage = ({ setSession }: { setSession: (u: SessionUser) => void }) => 
     <div style={{ minHeight: "100vh", display: "flex", fontFamily: "'Noto Sans Thai','Sarabun',sans-serif" }}>
       <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
-      {/* LEFT HERO PANEL */}
-      <div style={{ flex: 1, background: "linear-gradient(135deg,#0d1117 0%,#161b22 50%,#1a1f2e 100%)", display: "flex", flexDirection: "column" as const, justifyContent: "space-between", padding: "40px 48px", minHeight: "100vh", position: "relative", overflow: "hidden" }}>
+      {/* LEFT PANEL — ร้านค้า */}
+      <div style={{ flex: 1, background: "linear-gradient(135deg,#0d1117 0%,#161b22 50%,#1a1f2e 100%)", display: "flex", flexDirection: "column" as const, padding: "40px 48px", minHeight: "100vh", position: "relative", overflow: "hidden" }}>
         <div style={{ position: "absolute", top: -100, left: -100, width: 400, height: 400, borderRadius: "50%", background: "rgba(88,166,255,.05)", pointerEvents: "none" }} />
         <div style={{ position: "absolute", bottom: -80, right: -80, width: 350, height: 350, borderRadius: "50%", background: "rgba(188,140,255,.05)", pointerEvents: "none" }} />
 
         {/* Logo */}
-        <div style={{ display: "flex", alignItems: "center", gap: 10, position: "relative", zIndex: 1 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, position: "relative", zIndex: 1, marginBottom: 32 }}>
           <div style={{ width: 36, height: 36, borderRadius: 10, background: "linear-gradient(135deg,#58a6ff,#bc8cff)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18 }}>🏪</div>
           <span style={{ color: "#e6edf3", fontWeight: 700, fontSize: 18 }}>ResellerHub</span>
         </div>
 
-        {/* Hero */}
-        <div style={{ position: "relative", zIndex: 1 }}>
-          <div style={{ display: "inline-block", background: "rgba(88,166,255,.12)", border: "1px solid rgba(88,166,255,.25)", borderRadius: 20, padding: "4px 14px", marginBottom: 24 }}>
-            <span style={{ color: "#58a6ff", fontSize: 12, fontWeight: 600 }}>✦ ระบบตัวแทนจำหน่ายออนไลน์</span>
+        {/* Shop list — fullscreen */}
+        <div style={{ flex: 1, position: "relative", zIndex: 1, display: "flex", flexDirection: "column" as const }}>
+          <div style={{ marginBottom: 20 }}>
+            <h2 style={{ color: "#e6edf3", fontSize: 20, fontWeight: 700, margin: "0 0 4px" }}>ร้านค้าทั้งหมด</h2>
+            <p style={{ color: "#484f58", fontSize: 13, margin: 0 }}>เลือกร้านเพื่อดูสินค้า</p>
           </div>
-          <h1 style={{ color: "#e6edf3", fontSize: 36, fontWeight: 700, margin: "0 0 12px", lineHeight: 1.3 }}>
-            ขายได้ทุกที่<br />
-            <span style={{ color: "#58a6ff" }}>กำไรทุกออเดอร์</span>
-          </h1>
-          <p style={{ color: "#7d8590", fontSize: 14, lineHeight: 1.7, margin: "0 0 36px", maxWidth: 360 }}>
-            เปิดร้านออนไลน์ส่วนตัวฟรี · เลือกสินค้า · ตั้งราคาเอง<br />รับกำไรทันทีที่มีการสั่งซื้อ
-          </p>
-
-          {shops.length > 0 && (
-            <div>
-              <div style={{ color: "#484f58", fontSize: 12, fontWeight: 600, textTransform: "uppercase" as const, letterSpacing: ".08em", marginBottom: 12 }}>ร้านค้าที่เปิดอยู่</div>
-              <div style={{ display: "flex", flexDirection: "column" as const, gap: 8, maxHeight: 280, overflowY: "auto" as const }}>
-                {shops.map((shop, i) => (
-                  <button key={i} onClick={() => navigate(`/shop/${shop.slug}`)}
-                    style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 14px", background: "rgba(255,255,255,.04)", border: "1px solid rgba(255,255,255,.08)", borderRadius: 10, cursor: "pointer", textAlign: "left" as const, width: "100%", transition: "all .15s" }}
-                    onMouseEnter={e => { e.currentTarget.style.background = "rgba(88,166,255,.1)"; e.currentTarget.style.borderColor = "rgba(88,166,255,.3)"; }}
-                    onMouseLeave={e => { e.currentTarget.style.background = "rgba(255,255,255,.04)"; e.currentTarget.style.borderColor = "rgba(255,255,255,.08)"; }}>
-                    <div style={{ width: 34, height: 34, borderRadius: "50%", background: "linear-gradient(135deg,#58a6ff,#bc8cff)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 14, fontWeight: 700, flexShrink: 0 }}>
-                      {shop.name.charAt(0).toUpperCase()}
-                    </div>
-                    <span style={{ color: "#e6edf3", fontWeight: 600, fontSize: 13, flex: 1 }}>{shop.name}</span>
-                    <span style={{ color: "#58a6ff", opacity: .6 }}>→</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Stats */}
-        <div style={{ display: "flex", gap: 32, position: "relative", zIndex: 1 }}>
-          {[["500+","ตัวแทน"],["10K+","ออเดอร์"],["฿2M+","ยอดขาย"]].map(([v,l]) => (
-            <div key={l}>
-              <div style={{ color: "#e6edf3", fontWeight: 700, fontSize: 20 }}>{v}</div>
-              <div style={{ color: "#484f58", fontSize: 12 }}>{l}</div>
-            </div>
-          ))}
+          <div style={{ flex: 1, display: "flex", flexDirection: "column" as const, gap: 8, overflowY: "auto" as const }}>
+            {shops.length === 0 ? (
+              <div style={{ color: "#484f58", fontSize: 14, textAlign: "center" as const, marginTop: 40 }}>ยังไม่มีร้านค้าที่เปิดอยู่</div>
+            ) : shops.map((shop, i) => (
+              <button key={i} onClick={() => navigate(`/shop/${shop.slug}`)}
+                style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 18px", background: "rgba(255,255,255,.04)", border: "1px solid rgba(255,255,255,.08)", borderRadius: 12, cursor: "pointer", textAlign: "left" as const, width: "100%", transition: "all .15s", flexShrink: 0 }}
+                onMouseEnter={e => { e.currentTarget.style.background = "rgba(88,166,255,.12)"; e.currentTarget.style.borderColor = "rgba(88,166,255,.35)"; }}
+                onMouseLeave={e => { e.currentTarget.style.background = "rgba(255,255,255,.04)"; e.currentTarget.style.borderColor = "rgba(255,255,255,.08)"; }}>
+                <div style={{ width: 40, height: 40, borderRadius: "50%", background: "linear-gradient(135deg,#58a6ff,#bc8cff)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 16, fontWeight: 700, flexShrink: 0 }}>
+                  {shop.name.charAt(0).toUpperCase()}
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ color: "#e6edf3", fontWeight: 600, fontSize: 14 }}>{shop.name}</div>
+                  <div style={{ color: "#484f58", fontSize: 11, marginTop: 2 }}>{shop.productCount !== undefined ? `${shop.productCount} สินค้า` : "กดเพื่อเข้าชมร้าน"}</div>
+                </div>
+                <span style={{ color: "#58a6ff", opacity: .5, fontSize: 18 }}>→</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -959,7 +942,6 @@ const LoginPage = ({ setSession }: { setSession: (u: SessionUser) => void }) => 
     </div>
   );
 };
-
 
 // ════════════════════════════════════════════════════════════
 //  REGISTER PAGE (connected)
