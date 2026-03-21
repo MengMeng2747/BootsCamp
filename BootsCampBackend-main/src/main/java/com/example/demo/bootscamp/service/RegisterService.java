@@ -7,6 +7,7 @@ import com.example.demo.bootscamp.entity.WalletEntity;
 import com.example.demo.bootscamp.repository.ShopRepository;
 import com.example.demo.bootscamp.repository.UserRepository;
 import com.example.demo.bootscamp.repository.WalletRepository;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,13 +20,15 @@ public class RegisterService {
     private final UserRepository userRepository;
     private final ShopRepository shopRepository;
     private final WalletRepository walletRepository;
+    private final BCryptPasswordEncoder passwordEncoder;
 
     public RegisterService(UserRepository userRepository,
                            ShopRepository shopRepository,
-                           WalletRepository walletRepository) {
+                           WalletRepository walletRepository, BCryptPasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.shopRepository = shopRepository;
         this.walletRepository = walletRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
@@ -53,9 +56,11 @@ public class RegisterService {
 
         // create user
         UserEntity user = new UserEntity();
+
+        String passwordHashed = passwordEncoder.encode(req.getPassword());
         user.setName(req.getName());
         user.setEmail(req.getEmail());
-        user.setPassword(req.getPassword());
+        user.setPassword(passwordHashed); //Hashed password ไว้ไม่ให้เห็นรหัส
         user.setPhone(req.getPhone());
         user.setRole("reseller");
         user.setStatus("pending");

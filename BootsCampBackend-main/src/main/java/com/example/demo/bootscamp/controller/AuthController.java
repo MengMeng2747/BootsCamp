@@ -1,5 +1,6 @@
 package com.example.demo.bootscamp.controller;
 
+import com.example.demo.bootscamp.config.JwtUtil;
 import com.example.demo.bootscamp.dto.Req.RegisterReq;
 import com.example.demo.bootscamp.dto.Req.LoginReq;
 import com.example.demo.bootscamp.entity.UserEntity;
@@ -18,22 +19,25 @@ import java.util.Map;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/api")
+//@RequestMapping("/api")
 public class AuthController {
 
     private final RegisterService registerService;
     private final LoginService loginService;
     private final UserRepository userRepository;
     private final ShopRepository shopRepository;
+    private final JwtUtil jwtUtil;
 
     public AuthController(RegisterService registerService,
                           LoginService loginService,
                           UserRepository userRepository,
-                          ShopRepository shopRepository) {
+                          ShopRepository shopRepository,
+                          JwtUtil jwtUtil) {
         this.registerService = registerService;
         this.loginService    = loginService;
         this.userRepository  = userRepository;
         this.shopRepository  = shopRepository;
+        this.jwtUtil         = jwtUtil;
     }
 
     @PostMapping("/register")
@@ -42,21 +46,47 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public String login(@Valid @RequestBody LoginReq req, HttpSession session) {
+    public ResponseEntity<?> login(@Valid @RequestBody LoginReq req, HttpSession session) {
         String result = loginService.login(req);
 
-        // ถ้า login สำเร็จ (approved) → เก็บ session
-        if (result.equals("/reseller/dashboard")) {
-            Optional<UserEntity> userOpt = userRepository.findByEmail(req.getEmail());
-            userOpt.ifPresent(user -> {
-                session.setAttribute("resellerId", user.getId());
-                session.setAttribute("resellerEmail", user.getEmail());
-                session.setAttribute("resellerName", user.getName());
-                session.setAttribute("role", user.getRole());
-            });
+        if (!result.startsWith("/")) {
+            return ResponseEntity.status(403).body(Map.of("message", result));
         }
 
-        return result;
+        Optional<UserEntity> userOpt = userRepository.findByEmail(req.getEmail());
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.status(404).body(Map.of("message", "ไม่พบ user"));
+        }
+
+        UserEntity user = userOpt.get();
+
+        session.setAttribute("userId", user.getId());
+        session.setAttribute("email",  user.getEmail());
+        session.setAttribute("name",   user.getName());
+        session.setAttribute("role",   user.getRole());
+        if ("reseller".equals(user.getRole())) {
+            session.setAttribute("resellerId", user.getId());
+        }
+
+        // ✅ Generate JWT
+        String token = jwtUtil.generateToken(user);
+
+        Optional<ShopEntity> shopOpt = shopRepository.findByUserId(user.getId());
+
+        Map<String, Object> res = new HashMap<>();
+        res.put("id",         user.getId());
+        res.put("name",       user.getName());
+        res.put("email",      user.getEmail());
+        res.put("phone",      user.getPhone());
+        res.put("address",    user.getAddress());
+        res.put("status",     user.getStatus());
+        res.put("role",       user.getRole());
+        res.put("redirectTo", result);
+        res.put("token",      token); // ✅ เพิ่ม
+        res.put("shopName",   shopOpt.map(ShopEntity::getShopName).orElse(""));
+        res.put("shopSlug",   shopOpt.map(ShopEntity::getShopSlug).orElse(""));
+
+        return ResponseEntity.ok(res);
     }
 
     // ── GET /api/me → คืนข้อมูล reseller ที่ login อยู่ ──────

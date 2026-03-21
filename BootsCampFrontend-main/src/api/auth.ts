@@ -6,19 +6,31 @@ export interface AdminLoginPayload {
   password: string;
 }
 
-export const adminLogin = (payload: AdminLoginPayload): Promise<string> =>
-  api.post<string>("/admin/login", payload);
+export const adminLogin = async (payload: AdminLoginPayload): Promise<any> => {
+  const res = await api.post<any>("/admin/login", payload);
+  if (res?.token) {
+    localStorage.setItem("rms_token", res.token);
+  }
+  return res;
+};
 
-export const adminLogout = (): Promise<string> =>
-  api.post<string>("/admin/logout");
+export const adminLogout = (): Promise<string> => {
+  localStorage.removeItem("rms_token");
+  return api.post<string>("/admin/logout");
+};
 
 export interface ResellerLoginPayload {
   email: string;
   password: string;
 }
 
-export const resellerLogin = (payload: ResellerLoginPayload): Promise<string> =>
-  api.post<string>("/login", payload);
+export const resellerLogin = async (payload: ResellerLoginPayload): Promise<any> => {
+  const res = await api.post<any>("/login", payload);
+  if (res?.token) {
+    localStorage.setItem("rms_token", res.token);
+  }
+  return res;
+};
 
 export interface RegisterPayload {
   name: string;
