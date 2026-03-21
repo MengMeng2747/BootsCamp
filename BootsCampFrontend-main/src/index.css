@@ -4,6 +4,11 @@
   box-sizing: border-box;
 }
 
+/* ── Global font — ใช้ Noto Sans Thai ทุกหน้า ─────────────── */
+html, body, #root {
+  font-family: 'Noto Sans Thai', 'Sarabun', sans-serif;
+}
+
 /* ── Default: Light theme CSS variables ────────────────── */
 :root {
   --bg:       #f5f7fa;
@@ -25,6 +30,7 @@
 }
 
 button, a, input, textarea, select {
+  font-family: 'Noto Sans Thai', 'Sarabun', sans-serif;
   transition:
     background-color 0.2s ease,
     border-color     0.2s ease,
@@ -49,29 +55,20 @@ html { overflow-x: hidden; }
 
 /* ── Responsive grid helpers ───────────────────────────── */
 @media (max-width: 767px) {
-  /* stat card grid → 2 col บน mobile */
   .stat-grid {
     grid-template-columns: repeat(2, 1fr) !important;
   }
-
-  /* product grid → 2 col บน mobile */
   .product-grid {
     grid-template-columns: repeat(2, 1fr) !important;
     gap: 12px !important;
   }
-
-  /* form 2-col → 1 col */
   .form-grid-2 {
     grid-template-columns: 1fr !important;
   }
-
-  /* table font เล็กลง */
   table td, table th {
     padding: 10px 10px !important;
     font-size: 12px !important;
   }
-
-  /* page header stack */
   .page-header-row {
     flex-direction: column !important;
     align-items: flex-start !important;
@@ -80,12 +77,9 @@ html { overflow-x: hidden; }
 }
 
 @media (max-width: 480px) {
-  /* stat card → 1 col บน mobile เล็ก */
   .stat-grid {
     grid-template-columns: 1fr !important;
   }
-
-  /* product grid → 1 col */
   .product-grid {
     grid-template-columns: 1fr !important;
   }

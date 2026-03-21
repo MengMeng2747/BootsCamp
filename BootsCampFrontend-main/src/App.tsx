@@ -209,6 +209,24 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
         <main style={{ flex: 1, padding: isMobile ? "16px" : "24px 28px", overflowY: "auto" }}>{children}</main>
       </div>
 
+      {/* ✅ Toast Notification popup */}
+      {notifToast && (
+        <div style={{
+          position: "fixed", bottom: 24, right: 24, zIndex: 9999,
+          background: T.surface, border: `1px solid ${T.yellow}`,
+          borderRadius: 12, padding: "14px 18px", boxShadow: "0 8px 32px rgba(0,0,0,.5)",
+          display: "flex", alignItems: "center", gap: 12, maxWidth: 340,
+          animation: "slideIn .3s ease",
+        }}>
+          <span style={{ fontSize: 22 }}>🔔</span>
+          <div style={{ flex: 1 }}>
+            <div style={{ color: T.text, fontWeight: 700, fontSize: 13, ...F }}>{notifToast}</div>
+            <div style={{ color: T.muted, fontSize: 11, marginTop: 2, ...F }}>คลิก bell เพื่อดูรายละเอียด</div>
+          </div>
+          <button onClick={() => setNotifToast(null)}
+            style={{ background: "none", border: "none", color: T.muted, cursor: "pointer", fontSize: 16, padding: 0, flexShrink: 0 }}>✕</button>
+        </div>
+      )}
     </div>
   );
 };
@@ -234,6 +252,30 @@ const ResellerLayout = ({ children, resellerInfo }: { children: ReactNode; resel
   }, []);
 
   useEffect(() => { if (isMobile) setSidebarOpen(false); }, [location.pathname]);
+
+  // ✅ Poll ออเดอร์ของ reseller ทุก 30 วิ
+  useEffect(() => {
+    if (!resellerInfo?.id) return;
+    let lastCount = -1;
+    const check = () => {
+      fetchResellerOrders(resellerInfo.id)
+        .then((ords: any[]) => {
+          const shipped = ords.filter(o => o.status === "shipped" || o.status === "completed").length;
+          if (lastCount >= 0 && shipped > lastCount) {
+            const diff = shipped - lastCount;
+            setResellerNotif(n => n + diff);
+            setResellerToast(`📦 ออเดอร์ของคุณถูกจัดส่งแล้ว ${diff} รายการ!`);
+            setTimeout(() => setResellerToast(null), 5000);
+          }
+          lastCount = shipped;
+          setLastShippedCount(shipped);
+        })
+        .catch(() => {});
+    };
+    check();
+    const interval = setInterval(check, 30000);
+    return () => clearInterval(interval);
+  }, [resellerInfo?.id]);
 
   const pageMap: Record<string, any> = {
     "/reseller/dashboard":   "dashboard",
@@ -277,6 +319,24 @@ const ResellerLayout = ({ children, resellerInfo }: { children: ReactNode; resel
         <ResellerTopbar page={currentPage} onToggle={() => setSidebarOpen(o => !o)} user={resellerInfo} newOrderCount={resellerNotif} onClearNotif={() => setResellerNotif(0)} />
         <main style={{ flex: 1, padding: isMobile ? "16px" : "24px 28px", overflowY: "auto" }}>{children}</main>
       </div>
+
+      {/* ✅ Reseller Toast Notification */}
+      {resellerToast && (
+        <div style={{
+          position: "fixed", bottom: 24, right: 24, zIndex: 9999,
+          background: T.surface, border: `1px solid ${T.accent}`,
+          borderRadius: 12, padding: "14px 18px", boxShadow: "0 8px 32px rgba(0,0,0,.5)",
+          display: "flex", alignItems: "center", gap: 12, maxWidth: 340,
+        }}>
+          <span style={{ fontSize: 22 }}>🔔</span>
+          <div style={{ flex: 1 }}>
+            <div style={{ color: T.text, fontWeight: 700, fontSize: 13, ...F }}>{resellerToast}</div>
+            <div style={{ color: T.muted, fontSize: 11, marginTop: 2, ...F }}>ไปที่ออเดอร์เพื่อดูรายละเอียด</div>
+          </div>
+          <button onClick={() => setResellerToast(null)}
+            style={{ background: "none", border: "none", color: T.muted, cursor: "pointer", fontSize: 16, padding: 0, flexShrink: 0 }}>✕</button>
+        </div>
+      )}
     </div>
   );
 };
@@ -328,11 +388,12 @@ const AdminDashboardConnected = () => {
         {[
           { label: "ยอดขายรวม",          value: `฿${Number(dashboard?.totalSales   ?? 0).toLocaleString()}`,  sub: "shipped+completed", accent: "#3fb950", icon: "📈" },
           { label: "กำไรจ่ายตัวแทน",     value: `฿${Number(dashboard?.totalProfit  ?? 0).toLocaleString()}`,  sub: "บวก Wallet แล้ว",   accent: "#f0883e", icon: "💰" },
+          { label: "รายได้ Admin (สุทธิ)", value: `฿${(Number(dashboard?.totalSales ?? 0) - Number(dashboard?.totalProfit ?? 0)).toLocaleString()}`, sub: "ยอดขาย − กำไรตัวแทน", accent: "#58a6ff", icon: "🏦" },
           { label: "ออเดอร์ทั้งหมด",     value: Number(dashboard?.totalOrders   ?? 0),                        sub: `รอ ${dashboard?.pendingOrders ?? 0} รายการ`, accent: "#d29922", icon: "📦" },
           { label: "รอดำเนินการ",         value: Number(dashboard?.pendingOrders ?? 0),                        sub: "ยังไม่จัดส่ง",       accent: "#f85149", icon: "⏳" },
           { label: "ตัวแทนอนุมัติแล้ว",  value: Number(dashboard?.totalResellers  ?? 0),                      sub: "Login ได้",          accent: "#58a6ff", icon: "👥" },
           { label: "ตัวแทนรออนุมัติ",    value: Number(dashboard?.pendingResellers ?? 0),                      sub: "รอตรวจสอบ",          accent: "#bc8cff", icon: "⚠️" },
-          { label: "รายได้ Admin (สุทธิ)", value: `฿${(Number(dashboard?.totalSales ?? 0) - Number(dashboard?.totalProfit ?? 0)).toLocaleString()}`, sub: "ยอดขาย − กำไรตัวแทน", accent: "#58a6ff", icon: "🏦" },
+
         ].map(s => (
           <div key={s.label} style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: 10, padding: "18px 20px", position: "relative", overflow: "hidden" }}>
             <div style={{ position: "absolute", right: 14, top: 12, fontSize: 28, opacity: .15 }}>{s.icon}</div>
@@ -786,25 +847,25 @@ const LoginPage = ({ setSession }: { setSession: (u: SessionUser) => void }) => 
       <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
       {/* LEFT PANEL — ร้านค้า */}
-      <div style={{ flex: 1, background: "linear-gradient(135deg,#0d1117 0%,#161b22 50%,#1a1f2e 100%)", display: "flex", flexDirection: "column" as const, padding: "40px 48px", minHeight: "100vh", position: "relative", overflow: "hidden" }}>
+      <div style={{flex: 1, background: "linear-gradient(135deg,#0d1117 0%,#161b22 50%,#1a1f2e 100%)", display: "flex", flexDirection: "column" as const, padding: "40px 48px", minHeight: "100vh", position: "relative", overflow: "hidden", fontFamily: "'Noto Sans Thai','Sarabun',sans-serif" }}>
         <div style={{ position: "absolute", top: -100, left: -100, width: 400, height: 400, borderRadius: "50%", background: "rgba(88,166,255,.05)", pointerEvents: "none" }} />
         <div style={{ position: "absolute", bottom: -80, right: -80, width: 350, height: 350, borderRadius: "50%", background: "rgba(188,140,255,.05)", pointerEvents: "none" }} />
 
         {/* Logo */}
         <div style={{ display: "flex", alignItems: "center", gap: 10, position: "relative", zIndex: 1, marginBottom: 32 }}>
           <div style={{ width: 36, height: 36, borderRadius: 10, background: "linear-gradient(135deg,#58a6ff,#bc8cff)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18 }}>🏪</div>
-          <span style={{ color: "#e6edf3", fontWeight: 700, fontSize: 18 }}>ResellerHub</span>
+          <span style={{color: "#e6edf3", fontWeight: 700, fontSize: 18, fontFamily: "'Noto Sans Thai','Sarabun',sans-serif" }}>ResellerHub</span>
         </div>
 
         {/* Shop list — fullscreen */}
         <div style={{ flex: 1, position: "relative", zIndex: 1, display: "flex", flexDirection: "column" as const }}>
           <div style={{ marginBottom: 20 }}>
-            <h2 style={{ color: "#e6edf3", fontSize: 20, fontWeight: 700, margin: "0 0 4px" }}>ร้านค้าทั้งหมด</h2>
-            <p style={{ color: "#484f58", fontSize: 13, margin: 0 }}>เลือกร้านเพื่อดูสินค้า</p>
+            <h2 style={{color: "#e6edf3", fontSize: 20, fontWeight: 700, margin: "0 0 4px", fontFamily: "'Noto Sans Thai','Sarabun',sans-serif" }}>ร้านค้าทั้งหมด</h2>
+            <p style={{color: "#484f58", fontSize: 13, margin: 0, fontFamily: "'Noto Sans Thai','Sarabun',sans-serif" }}>เลือกร้านเพื่อดูสินค้า</p>
           </div>
           <div style={{ flex: 1, display: "flex", flexDirection: "column" as const, gap: 8, overflowY: "auto" as const }}>
             {shops.length === 0 ? (
-              <div style={{ color: "#484f58", fontSize: 14, textAlign: "center" as const, marginTop: 40 }}>ยังไม่มีร้านค้าที่เปิดอยู่</div>
+              <div style={{color: "#484f58", fontSize: 14, textAlign: "center" as const, marginTop: 40, fontFamily: "'Noto Sans Thai','Sarabun',sans-serif" }}>ยังไม่มีร้านค้าที่เปิดอยู่</div>
             ) : shops.map((shop, i) => (
               <button key={i} onClick={() => navigate(`/shop/${shop.slug}`)}
                 style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 18px", background: "rgba(255,255,255,.04)", border: "1px solid rgba(255,255,255,.08)", borderRadius: 12, cursor: "pointer", textAlign: "left" as const, width: "100%", transition: "all .15s", flexShrink: 0 }}
@@ -814,8 +875,8 @@ const LoginPage = ({ setSession }: { setSession: (u: SessionUser) => void }) => 
                   {shop.name.charAt(0).toUpperCase()}
                 </div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ color: "#e6edf3", fontWeight: 600, fontSize: 14 }}>{shop.name}</div>
-                  <div style={{ color: "#484f58", fontSize: 11, marginTop: 2 }}>{shop.productCount !== undefined ? `${shop.productCount} สินค้า` : "กดเพื่อเข้าชมร้าน"}</div>
+                  <div style={{color: "#e6edf3", fontWeight: 600, fontSize: 14, fontFamily: "'Noto Sans Thai','Sarabun',sans-serif" }}>{shop.name}</div>
+                  <div style={{color: "#484f58", fontSize: 11, marginTop: 2, fontFamily: "'Noto Sans Thai','Sarabun',sans-serif" }}>{shop.productCount !== undefined ? `${shop.productCount} สินค้า` : "กดเพื่อเข้าชมร้าน"}</div>
                 </div>
                 <span style={{ color: "#58a6ff", opacity: .5, fontSize: 18 }}>→</span>
               </button>
@@ -828,7 +889,7 @@ const LoginPage = ({ setSession }: { setSession: (u: SessionUser) => void }) => 
       <div style={{ width: 480, background: "#f5f7fa", display: "flex", alignItems: "center", justifyContent: "center", padding: "40px 48px", minHeight: "100vh" }}>
         <div style={{ width: "100%", maxWidth: 360 }}>
           <div style={{ width: 60, height: 60, borderRadius: 16, background: "linear-gradient(135deg,#58a6ff,#bc8cff)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, marginBottom: 24 }}>🔐</div>
-          <h1 style={{ color: "#1f2328", fontSize: 26, fontWeight: 700, margin: "0 0 6px" }}>ยินดีต้อนรับกลับ</h1>
+          <h1 style={{color: "#1f2328", fontSize: 26, fontWeight: 700, margin: "0 0 6px", fontFamily: "'Noto Sans Thai','Sarabun',sans-serif" }}>ยินดีต้อนรับกลับ</h1>
           <p style={{ color: "#57606a", fontSize: 14, margin: "0 0 32px" }}>เข้าสู่ระบบเพื่อจัดการร้านของคุณ</p>
 
           {error     && <Alert type="error"          message={error}         onClose={() => setError("")} />}
@@ -1281,11 +1342,9 @@ const ShopPageConnected = () => {
 
   // ✅ ดึง role จาก session เพื่อส่งปุ่มย้อนกลับที่ถูกต้อง
   const { session: shopSession } = useAuth();
-  const mode = shopSession?.role === "reseller"
+  const mode = shopSession?.role === "reseller" || shopSession?.role === "admin"
     ? "reseller"
-    : shopSession?.role === "admin"
-      ? "reseller"   // admin preview ก็ให้กลับ dashboard
-      : "customer";
+    : "customer";
 
   return (
     <ShopPage

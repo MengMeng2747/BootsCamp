@@ -124,7 +124,7 @@ export const ShopPage: FC<ShopPageProps> = ({
             fontSize: 13, ...F,
           }}
         >
-          ← ย้อนกลับ
+          ← กลับ Dashboard
         </button>
       );
     }
