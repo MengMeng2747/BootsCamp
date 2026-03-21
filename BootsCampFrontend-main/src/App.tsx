@@ -207,24 +207,6 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
         <main style={{ flex: 1, padding: isMobile ? "16px" : "24px 28px", overflowY: "auto" }}>{children}</main>
       </div>
 
-      {/* ✅ Toast Notification popup */}
-      {notifToast && (
-        <div style={{
-          position: "fixed", bottom: 24, right: 24, zIndex: 9999,
-          background: T.surface, border: `1px solid ${T.yellow}`,
-          borderRadius: 12, padding: "14px 18px", boxShadow: "0 8px 32px rgba(0,0,0,.5)",
-          display: "flex", alignItems: "center", gap: 12, maxWidth: 340,
-          animation: "slideIn .3s ease",
-        }}>
-          <span style={{ fontSize: 22 }}>🔔</span>
-          <div style={{ flex: 1 }}>
-            <div style={{ color: T.text, fontWeight: 700, fontSize: 13, ...F }}>{notifToast}</div>
-            <div style={{ color: T.muted, fontSize: 11, marginTop: 2, ...F }}>คลิก bell เพื่อดูรายละเอียด</div>
-          </div>
-          <button onClick={() => setNotifToast(null)}
-            style={{ background: "none", border: "none", color: T.muted, cursor: "pointer", fontSize: 16, padding: 0, flexShrink: 0 }}>✕</button>
-        </div>
-      )}
     </div>
   );
 };
@@ -250,30 +232,6 @@ const ResellerLayout = ({ children, resellerInfo }: { children: ReactNode; resel
   }, []);
 
   useEffect(() => { if (isMobile) setSidebarOpen(false); }, [location.pathname]);
-
-  // ✅ Poll ออเดอร์ของ reseller ทุก 30 วิ
-  useEffect(() => {
-    if (!resellerInfo?.id) return;
-    let lastCount = -1;
-    const check = () => {
-      fetchResellerOrders(resellerInfo.id)
-        .then((ords: any[]) => {
-          const shipped = ords.filter(o => o.status === "shipped" || o.status === "completed").length;
-          if (lastCount >= 0 && shipped > lastCount) {
-            const diff = shipped - lastCount;
-            setResellerNotif(n => n + diff);
-            setResellerToast(`📦 ออเดอร์ของคุณถูกจัดส่งแล้ว ${diff} รายการ!`);
-            setTimeout(() => setResellerToast(null), 5000);
-          }
-          lastCount = shipped;
-          setLastShippedCount(shipped);
-        })
-        .catch(() => {});
-    };
-    check();
-    const interval = setInterval(check, 30000);
-    return () => clearInterval(interval);
-  }, [resellerInfo?.id]);
 
   const pageMap: Record<string, any> = {
     "/reseller/dashboard":   "dashboard",
@@ -317,24 +275,6 @@ const ResellerLayout = ({ children, resellerInfo }: { children: ReactNode; resel
         <ResellerTopbar page={currentPage} onToggle={() => setSidebarOpen(o => !o)} user={resellerInfo} newOrderCount={resellerNotif} onClearNotif={() => setResellerNotif(0)} />
         <main style={{ flex: 1, padding: isMobile ? "16px" : "24px 28px", overflowY: "auto" }}>{children}</main>
       </div>
-
-      {/* ✅ Reseller Toast Notification */}
-      {resellerToast && (
-        <div style={{
-          position: "fixed", bottom: 24, right: 24, zIndex: 9999,
-          background: T.surface, border: `1px solid ${T.accent}`,
-          borderRadius: 12, padding: "14px 18px", boxShadow: "0 8px 32px rgba(0,0,0,.5)",
-          display: "flex", alignItems: "center", gap: 12, maxWidth: 340,
-        }}>
-          <span style={{ fontSize: 22 }}>🔔</span>
-          <div style={{ flex: 1 }}>
-            <div style={{ color: T.text, fontWeight: 700, fontSize: 13, ...F }}>{resellerToast}</div>
-            <div style={{ color: T.muted, fontSize: 11, marginTop: 2, ...F }}>ไปที่ออเดอร์เพื่อดูรายละเอียด</div>
-          </div>
-          <button onClick={() => setResellerToast(null)}
-            style={{ background: "none", border: "none", color: T.muted, cursor: "pointer", fontSize: 16, padding: 0, flexShrink: 0 }}>✕</button>
-        </div>
-      )}
     </div>
   );
 };
@@ -1339,7 +1279,11 @@ const ShopPageConnected = () => {
 
   // ✅ ดึง role จาก session เพื่อส่งปุ่มย้อนกลับที่ถูกต้อง
   const { session: shopSession } = useAuth();
-  const userRole = shopSession?.role ?? null;
+  const mode = shopSession?.role === "reseller"
+    ? "reseller"
+    : shopSession?.role === "admin"
+      ? "reseller"   // admin preview ก็ให้กลับ dashboard
+      : "customer";
 
   return (
     <ShopPage
@@ -1348,7 +1292,12 @@ const ShopPageConnected = () => {
       shopId={shopId}
       slug={slug ?? ""}
       onPlaceOrder={handlePlaceOrder}
-      userRole={userRole}
+      mode={mode}
+      onBackToDashboard={() => nav(
+        shopSession?.role === "admin"
+          ? "/admin/dashboard"
+          : "/reseller/dashboard"
+      )}
     />
   );
 };
