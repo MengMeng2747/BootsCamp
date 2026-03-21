@@ -22,7 +22,7 @@ public class AdminAuthInterceptor implements HandlerInterceptor {
 
         // ยกเว้น /admin/login ไม่ต้องเช็ค session
         String uri = request.getRequestURI();
-        if (uri.equals("/admin/login")) {
+        if (uri.equals("/api/admin/login")) {
             return true;
         }
 

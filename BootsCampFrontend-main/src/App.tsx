@@ -44,6 +44,8 @@ import {
   type ShopProductAPI, type TrackOrderAPI,
 } from "./api/customer";
 
+import { api } from "./api/client";
+
 import type { AlertType } from "./types";
 
 // ════════════════════════════════════════════════════════════
