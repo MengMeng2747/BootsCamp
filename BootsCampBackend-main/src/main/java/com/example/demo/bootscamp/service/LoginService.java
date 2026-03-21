@@ -3,6 +3,7 @@ package com.example.demo.bootscamp.service;
 import com.example.demo.bootscamp.dto.Req.LoginReq;
 import com.example.demo.bootscamp.entity.UserEntity;
 import com.example.demo.bootscamp.repository.UserRepository;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -11,42 +12,55 @@ import java.util.Optional;
 public class LoginService {
 
     private final UserRepository userRepository;
+    private final BCryptPasswordEncoder passwordEncoder;
 
-    public LoginService(UserRepository userRepository) {
-        this.userRepository = userRepository;
+    public LoginService(UserRepository userRepository,
+                        BCryptPasswordEncoder passwordEncoder) {
+        this.userRepository  = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
-    public String login(LoginReq req){
+    public String login(LoginReq req) {
 
         Optional<UserEntity> userOpt = userRepository.findByEmail(req.getEmail());
 
-        // BR-18
-        if(userOpt.isEmpty()){
+        // BR-18: ตรวจสอบว่ามีอีเมลนี้ในระบบหรือไม่
+        if (userOpt.isEmpty()) {
             throw new RuntimeException("อีเมลหรือรหัสผ่านไม่ถูกต้อง");
         }
 
         UserEntity user = userOpt.get();
 
-        if(!user.getPassword().equals(req.getPassword())){
+        // ✅ เช็ค password กับ BCrypt hash ใน DB
+        if (!passwordEncoder.matches(req.getPassword(), user.getPassword())) {
             throw new RuntimeException("อีเมลหรือรหัสผ่านไม่ถูกต้อง");
         }
 
-        // ตรวจ role
-        if(!"reseller".equals(user.getRole())){
-            throw new RuntimeException("ไม่ใช่บัญชี Reseller");
+        // --- เพิ่มการตรวจสอบ Role (Admin หรือ Reseller) ---
+
+        // 1. ถ้าเป็น Admin ให้ข้ามไปหน้า Admin Dashboard ทันที (ปกติ Admin ไม่ต้องรออนุมัติ)
+        if ("admin".equalsIgnoreCase(user.getRole())) {
+            return "/admin/dashboard";
         }
 
-        // BR-16
-        if("pending".equals(user.getStatus())){
+        // 2. ถ้าไม่ใช่ Admin ให้เช็คว่าเป็น Reseller หรือไม่
+        if (!"reseller".equalsIgnoreCase(user.getRole())) {
+            throw new RuntimeException("บัญชีนี้ไม่มีสิทธิ์เข้าใช้งานระบบ");
+        }
+
+        // --- ตรวจสอบสถานะ (เฉพาะกลุ่ม Reseller) ---
+
+        // BR-16: บัญชีรออนุมัติ
+        if ("pending".equalsIgnoreCase(user.getStatus())) {
             return "บัญชีรออนุมัติ กรุณารอการติดต่อ";
         }
 
-        // BR-17
-        if("rejected".equals(user.getStatus())){
+        // BR-17: บัญชีถูกปฏิเสธ
+        if ("rejected".equalsIgnoreCase(user.getStatus())) {
             return "บัญชีนี้ไม่ได้รับการอนุมัติ";
         }
 
-        // BR-15
+        // BR-15: Login สำเร็จสำหรับ Reseller
         return "/reseller/dashboard";
     }
 }

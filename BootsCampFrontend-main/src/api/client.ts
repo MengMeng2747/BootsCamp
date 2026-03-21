@@ -1,6 +1,4 @@
 // ─── api/client.ts ────────────────────────────────────────────────────────────
-// Centralized fetch wrapper สำหรับเชื่อม Spring Boot Backend
-
 export const BASE_URL = "/api";
 
 interface FetchOptions extends RequestInit {
@@ -10,11 +8,14 @@ interface FetchOptions extends RequestInit {
 async function request<T>(path: string, options: FetchOptions = {}): Promise<T> {
   const { body, ...rest } = options;
 
+  const token = localStorage.getItem("rms_token");
+
   const res = await fetch(`${BASE_URL}${path}`, {
     ...rest,
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...rest.headers,
     },
     body: body !== undefined ? JSON.stringify(body) : undefined,
