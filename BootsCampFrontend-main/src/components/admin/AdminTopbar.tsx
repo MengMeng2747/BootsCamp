@@ -16,17 +16,7 @@ export const AdminTopbar: FC<AdminTopbarProps> = ({ onToggle, newOrderCount = 0,
       ☰
     </button>
     <div style={{ flex: 1 }} />
-    {/* ✅ Bell notification */}
-    <button onClick={onClearNotif}
-      style={{ position: "relative", background: "none", border: "none", color: newOrderCount > 0 ? T.yellow : T.muted, cursor: "pointer", fontSize: 18, padding: "4px 8px", borderRadius: 6, display: "flex", alignItems: "center", justifyContent: "center", marginRight: 4 }}
-      title={newOrderCount > 0 ? `มีออเดอร์ใหม่ ${newOrderCount} รายการ` : "ไม่มีการแจ้งเตือน"}>
-      🔔
-      {newOrderCount > 0 && (
-        <span style={{ position: "absolute", top: 2, right: 2, background: T.red, color: "#fff", borderRadius: "50%", fontSize: 9, fontWeight: 700, width: 16, height: 16, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          {newOrderCount > 9 ? "9+" : newOrderCount}
-        </span>
-      )}
-    </button>
+    
     <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
       <div style={{ width: 30, height: 30, borderRadius: "50%", background: "rgba(88,166,255,.2)", border: `1px solid ${T.accent}`, display: "flex", alignItems: "center", justifyContent: "center", color: T.accent, fontSize: 12, fontWeight: 700 }}>A</div>
       {window.innerWidth >= 640 && (

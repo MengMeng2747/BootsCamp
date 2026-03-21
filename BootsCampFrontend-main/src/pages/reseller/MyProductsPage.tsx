@@ -7,9 +7,10 @@ import { Btn }                    from "../../components/Btn";
 import { Modal }                  from "../../components/Modal";
 import { Alert }                  from "../../components/Alert";
 import { FieldWrap, Inp }         from "../../components/Form";
-import { useToast }               from "../../hooks/useToast";
 import { T, F }                   from "../../styles/tokens";
 import type { ShopProduct }       from "../../types";
+
+const PAGE_SIZE = 15;
 
 interface MyProductsPageProps {
   shopProducts:  ShopProduct[];
@@ -19,10 +20,14 @@ interface MyProductsPageProps {
 
 export const MyProductsPage: FC<MyProductsPageProps> = ({ shopProducts, onRemove, onUpdatePrice }) => {
   const [editTarget,   setEditTarget]   = useState<ShopProduct | null>(null);
+  const [page,         setPage]         = useState(1);
   const [newPrice,     setNewPrice]     = useState("");
   const [priceError,   setPriceError]   = useState("");
   const [removeTarget, setRemoveTarget] = useState<ShopProduct | null>(null);
-  const [toast, showToast]              = useToast();
+
+  const totalPages = Math.max(1, Math.ceil(shopProducts.length / PAGE_SIZE));
+  const safePage   = Math.min(page, totalPages);
+  const pageRows   = shopProducts.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const handleUpdatePrice = (): void => {
     const p = Number(newPrice);
@@ -31,20 +36,20 @@ export const MyProductsPage: FC<MyProductsPageProps> = ({ shopProducts, onRemove
       return;
     }
     onUpdatePrice(editTarget!, p);
-    showToast("success", "อัปเดตราคาแล้ว");
+   
     setEditTarget(null);
   };
 
   return (
     <div>
       <PageHeader title="สินค้าในร้านของฉัน"/>
-      {toast}
 
       {shopProducts.length === 0
         ? <EmptyState icon="🏪" message="ยังไม่มีสินค้าในร้าน — ไปเลือกสินค้าจาก Catalog" />
         : (
+          <>
           <Table headers={["รูป","ชื่อสินค้า","ราคาทุน","ขั้นต่ำ","ราคาขาย","กำไร/ชิ้น","สต็อก","จัดการ"]}>
-            {shopProducts.map(sp => (
+            {pageRows.map(sp => (
               <Tr key={sp.id}>
                 <Td>
                   <div style={{ width: 42, height: 42, borderRadius: 7, background: T.surface2, border: `1px solid ${T.border}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>📦</div>
@@ -68,6 +73,29 @@ export const MyProductsPage: FC<MyProductsPageProps> = ({ shopProducts, onRemove
               </Tr>
             ))}
           </Table>
+          {/* Pagination */}
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 18, flexWrap: "wrap", gap: 10 }}>
+            <span style={{ color: T.muted, fontSize: 12, ...F }}>
+              แสดง {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, shopProducts.length)} จาก {shopProducts.length} รายการ
+            </span>
+            <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+              <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={safePage === 1}
+                style={{ padding: "6px 14px", borderRadius: 7, border: `1px solid ${T.border}`, background: safePage === 1 ? T.surface2 : T.surface, color: safePage === 1 ? T.dim : T.muted, cursor: safePage === 1 ? "not-allowed" : "pointer", fontSize: 13, ...F }}>
+                ← ก่อนหน้า
+              </button>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
+                <button key={p} onClick={() => setPage(p)}
+                  style={{ width: 34, height: 34, borderRadius: 7, border: "none", background: p === safePage ? T.accent : T.surface, color: p === safePage ? "#0d1117" : T.muted, cursor: "pointer", fontWeight: p === safePage ? 700 : 400, fontSize: 13, outline: p === safePage ? "none" : `1px solid ${T.border}` }}>
+                  {p}
+                </button>
+              ))}
+              <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={safePage === totalPages}
+                style={{ padding: "6px 14px", borderRadius: 7, border: `1px solid ${T.border}`, background: safePage === totalPages ? T.surface2 : T.surface, color: safePage === totalPages ? T.dim : T.muted, cursor: safePage === totalPages ? "not-allowed" : "pointer", fontSize: 13, ...F }}>
+                ถัดไป →
+              </button>
+            </div>
+          </div>
+          </>
         )
       }
 
@@ -100,7 +128,7 @@ export const MyProductsPage: FC<MyProductsPageProps> = ({ shopProducts, onRemove
         </p>
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
           <Btn variant="ghost"  onClick={() => setRemoveTarget(null)}>ยกเลิก</Btn>
-          <Btn variant="danger" onClick={() => { onRemove(removeTarget!.id); showToast("success", `เอา "${removeTarget!.name}" ออกแล้ว`); setRemoveTarget(null); }}>
+          <Btn variant="danger" onClick={() => { onRemove(removeTarget!.id); setRemoveTarget(null); }}>
             ✕ เอาออก
           </Btn>
         </div>
