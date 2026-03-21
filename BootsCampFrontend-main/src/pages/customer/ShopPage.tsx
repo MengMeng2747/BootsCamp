@@ -115,6 +115,8 @@ export const ShopPage: FC<ShopPageProps> = ({ resellers, shopProducts, slug, onP
         </div>
       </div>
 
+      
+
       {/* ── Products (เดิม + ตะกร้า) ─────────────────────────────────────── */}
       <div style={{ maxWidth: 960, margin: "0 auto", padding: "32px 24px", paddingBottom: cart.length > 0 ? 100 : 32 }}>
         {/* ✅ Search Box */}
