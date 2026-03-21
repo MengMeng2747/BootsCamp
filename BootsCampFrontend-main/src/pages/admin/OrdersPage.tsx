@@ -8,7 +8,6 @@ import { Table, Tr, Td }          from "../../components/Table";
 import { Btn }                    from "../../components/Btn";
 import { Modal }                  from "../../components/Modal";
 import { StatusBadge }            from "../../components/StatusBadge";
-import { useToast }               from "../../hooks/useToast";
 import { T, F }                   from "../../styles/tokens";
 import type { Order, OrderStatus, WalletEntry } from "../../types";
 
@@ -31,7 +30,6 @@ export const OrdersPage: FC<OrdersPageProps> = ({ orders, setOrders }) => {
   const [page,    setPage]    = useState(1);
   const [detail,  setDetail]  = useState<Order | null>(null);
   const [wallet,  setWallet]  = useState<WalletEntry[]>([]);
-  const [toast, showToast]    = useToast();
 
   // BR-10 + BR-11
   const advance = (o: Order): void => {
@@ -41,9 +39,7 @@ export const OrdersPage: FC<OrdersPageProps> = ({ orders, setOrders }) => {
     setOrders(os => os.map(x => x.id === o.id ? { ...x, status: next } : x));
     if (next === "shipped") {
       setWallet(l => [...l, { id: Date.now(), orderId: o.id, shop: o.shopName, profit, at: new Date().toLocaleTimeString("th-TH") }]);
-      showToast("success", `บวกกำไร ฿${profit.toLocaleString()} เข้า Wallet "${o.shopName}" (BR-10/11)`);
     } else {
-      showToast("success", `ออเดอร์ ${o.id} เสร็จสมบูรณ์`);
     }
   };
 
@@ -87,7 +83,6 @@ export const OrdersPage: FC<OrdersPageProps> = ({ orders, setOrders }) => {
     a.download = `orders_${new Date().toISOString().slice(0,10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast("success", `Export สำเร็จ ${orders.length} รายการ`);
   };
 
   return (
@@ -100,7 +95,6 @@ export const OrdersPage: FC<OrdersPageProps> = ({ orders, setOrders }) => {
           </Btn>
         }
       />
-      {toast}
 
       {/* Status flow */}
       <div style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: 10, padding: "12px 18px", marginBottom: 18, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>

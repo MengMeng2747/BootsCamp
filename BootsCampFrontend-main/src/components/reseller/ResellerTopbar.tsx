@@ -18,17 +18,7 @@ export const ResellerTopbar: FC<ResellerTopbarProps> = ({ onToggle, user, newOrd
       ☰
     </button>
     <div style={{ flex: 1 }} />
-    {/* ✅ Bell notification */}
-    <button onClick={onClearNotif}
-      style={{ position: "relative", background: "none", border: "none", color: newOrderCount > 0 ? "#d29922" : "var(--muted)", cursor: "pointer", fontSize: 18, padding: "4px 8px", borderRadius: 6, display: "flex", alignItems: "center", justifyContent: "center", marginRight: 4 }}
-      title={newOrderCount > 0 ? `ออเดอร์อัปเดต ${newOrderCount} รายการ` : "ไม่มีการแจ้งเตือน"}>
-      🔔
-      {newOrderCount > 0 && (
-        <span style={{ position: "absolute", top: 2, right: 2, background: "#f85149", color: "#fff", borderRadius: "50%", fontSize: 9, fontWeight: 700, width: 16, height: 16, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          {newOrderCount > 9 ? "9+" : newOrderCount}
-        </span>
-      )}
-    </button>
+    
     <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
       <div style={{ width: 30, height: 30, borderRadius: "50%", background: "linear-gradient(135deg,#58a6ff,#bc8cff)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 12, fontWeight: 700, flexShrink: 0 }}>
         {user?.name?.charAt(0) ?? "R"}

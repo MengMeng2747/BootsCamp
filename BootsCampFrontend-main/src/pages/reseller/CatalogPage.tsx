@@ -6,7 +6,6 @@ import { PageHeader }              from "../../components/Layout";
 import { Modal }                   from "../../components/Modal";
 import { Btn }                     from "../../components/Btn";
 import { FieldWrap, Inp }          from "../../components/Form";
-import { useToast }                from "../../hooks/useToast";
 import { T, F }                    from "../../styles/tokens";
 import type { ResellerUser, Product, ShopProduct } from "../../types";
 
@@ -23,7 +22,6 @@ export const CatalogPage: FC<CatalogPageProps> = ({ user, products, shopProducts
   const [modal,  setModal]  = useState<{ product: Product; shopProduct: ShopProduct | null } | null>(null);
   const [price,  setPrice]  = useState("");
   const [priceError, setPriceError] = useState("");
-  const [toast, showToast]  = useToast();
 
   const openModal = (p: Product) => {
     const existing = shopProducts.find(sp => sp.productId === p.id && sp.shopId === user.id);
@@ -39,8 +37,8 @@ export const CatalogPage: FC<CatalogPageProps> = ({ user, products, shopProducts
       setPriceError(`ราคาต่ำกว่าขั้นต่ำ ฿${modal!.product.minPrice.toLocaleString()} ไม่ได้`);
       return;
     }
-    if (modal!.shopProduct) { onUpdatePrice(modal!.shopProduct, p); showToast("success", "อัปเดตราคาแล้ว"); }
-    else                    { onAddToShop(modal!.product, p);        showToast("success", `เพิ่ม "${modal!.product.name}" เข้าร้านแล้ว`); }
+    if (modal!.shopProduct) { onUpdatePrice(modal!.shopProduct, p); }
+    else                    { onAddToShop(modal!.product, p); }
     setModal(null);
   };
 
@@ -49,8 +47,7 @@ export const CatalogPage: FC<CatalogPageProps> = ({ user, products, shopProducts
   return (
     <div>
       <PageHeader title="เลือกสินค้าเข้าร้าน"/>
-      {toast}
-      <div style={{ marginBottom: 16 }}>
+          <div style={{ marginBottom: 16 }}>
         <input value={search} onChange={e => setSearch(e.target.value)} placeholder="🔍 ค้นหาสินค้า..."
           style={{ padding: "8px 14px", background: T.surface, border: `1px solid ${T.border}`, borderRadius: 8, color: T.text, fontSize: 13, ...F, width: 260, outline: "none" }} />
       </div>

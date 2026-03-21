@@ -16,9 +16,23 @@ interface ShopPageProps {
   shopId:       number;
   slug:         string;
   onPlaceOrder: (items: CartItem[], form: { name: string; phone: string; address: string }) => Promise<void>;
+  /**
+   * "reseller" → แสดงปุ่ม "← กลับ Dashboard"
+   * "customer"  → แสดงปุ่ม "เข้าสู่ระบบ / สมัครตัวแทน"
+   * ไม่ระบุ    → ไม่แสดงปุ่มใดๆ (backward-compatible)
+   */
+  mode?: "reseller" | "customer";
+  onBackToDashboard?: () => void; // สำหรับ mode="reseller"
 }
 
-export const ShopPage: FC<ShopPageProps> = ({ resellers, shopProducts, slug, onPlaceOrder }) => {
+export const ShopPage: FC<ShopPageProps> = ({
+  resellers,
+  shopProducts,
+  slug,
+  onPlaceOrder,
+  mode,
+  onBackToDashboard,
+}) => {
   const navigate = useNavigate();
 
   const [cart,       setCart]       = useState<CartItem[]>([]);
@@ -96,30 +110,71 @@ export const ShopPage: FC<ShopPageProps> = ({ resellers, shopProducts, slug, onP
     p.name.toLowerCase().includes(search.toLowerCase())
   );
 
+  // ── Header action button ───────────────────────────────────────────────────
+  const renderHeaderAction = () => {
+    if (mode === "reseller") {
+      return (
+        <button
+          onClick={() => onBackToDashboard ? onBackToDashboard() : navigate(-1)}
+          style={{
+            display: "inline-flex", alignItems: "center", gap: 6,
+            padding: "8px 16px", background: T.surface2,
+            border: `1px solid ${T.border}`, borderRadius: 8,
+            color: T.muted, fontWeight: 600, cursor: "pointer",
+            fontSize: 13, ...F,
+          }}
+        >
+          ← ย้อนกลับ
+        </button>
+      );
+    }
+    if (mode === "customer") {
+      return (
+        <button
+          onClick={() => navigate("/login")}
+          style={{
+            display: "inline-flex", alignItems: "center", gap: 6,
+            padding: "8px 16px", background: T.surface2,
+            border: `1px solid ${T.border}`, borderRadius: 8,
+            color: T.muted, fontWeight: 600, cursor: "pointer",
+            fontSize: 13, ...F,
+          }}
+        >
+          ← ย้อนกลับ
+        </button>
+      );
+    }
+    return null;
+  };
+
   return (
     <div style={{ minHeight: "100vh", background: T.bg, ...F }}>
       <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-      {/* ── Shop Header (เดิม) ────────────────────────────────────────────── */}
+      {/* ── Shop Header ──────────────────────────────────────────────────────── */}
       <div style={{ background: T.surface, borderBottom: `1px solid ${T.border}`, padding: "24px 0" }}>
         <div style={{ maxWidth: 960, margin: "0 auto", padding: "0 24px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <div style={{ width: 56, height: 56, borderRadius: "50%", background: `linear-gradient(135deg,${T.accent},#bc8cff)`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, color: "#fff", fontWeight: 700 }}>
-              {reseller.shopName.charAt(0)}
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
+            {/* Shop info */}
+            <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+              <div style={{ width: 56, height: 56, borderRadius: "50%", background: `linear-gradient(135deg,${T.accent},#bc8cff)`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, color: "#fff", fontWeight: 700, flexShrink: 0 }}>
+                {reseller.shopName.charAt(0)}
+              </div>
+              <div>
+                <h1 style={{ color: T.text, fontSize: 22, fontWeight: 700, margin: "0 0 4px" }}>{reseller.shopName}</h1>
+                <p style={{ color: T.muted, fontSize: 13, margin: 0 }}>URL: /shop/{reseller.shopSlug}</p>
+              </div>
             </div>
-            <div>
-              <h1 style={{ color: T.text, fontSize: 22, fontWeight: 700, margin: "0 0 4px" }}>{reseller.shopName}</h1>
-              <p style={{ color: T.muted, fontSize: 13, margin: 0 }}>URL: /shop/{reseller.shopSlug}</p>
-            </div>
+
+            {/* Action button (top-right) */}
+            {renderHeaderAction()}
           </div>
         </div>
       </div>
 
-      
-
-      {/* ── Products (เดิม + ตะกร้า) ─────────────────────────────────────── */}
+      {/* ── Products ─────────────────────────────────────────────────────────── */}
       <div style={{ maxWidth: 960, margin: "0 auto", padding: "32px 24px", paddingBottom: cart.length > 0 ? 100 : 32 }}>
-        {/* ✅ Search Box */}
+        {/* Search Box */}
         <div style={{ marginBottom: 24, position: "relative" }}>
           <span style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", fontSize: 16, pointerEvents: "none" }}>🔍</span>
           <input
@@ -154,7 +209,7 @@ export const ShopPage: FC<ShopPageProps> = ({ resellers, shopProducts, slug, onP
 
               return (
                 <div key={sp.id} style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: 12, overflow: "hidden", opacity: outOfStock ? .65 : 1 }}>
-                  {/* รูปสินค้า (เดิม) */}
+                  {/* รูปสินค้า */}
                   <div style={{ height: 180, background: T.surface2, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 56, position: "relative" }}>
                     {sp.imagePreview
                       ? <img src={sp.imagePreview} alt={sp.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
@@ -167,7 +222,7 @@ export const ShopPage: FC<ShopPageProps> = ({ resellers, shopProducts, slug, onP
                     )}
                   </div>
 
-                  {/* ข้อมูลสินค้า (เดิม + เพิ่ม qty control) */}
+                  {/* ข้อมูลสินค้า */}
                   <div style={{ padding: "16px" }}>
                     <h3 style={{ color: T.text, fontSize: 15, fontWeight: 600, margin: "0 0 6px" }}>{sp.name}</h3>
                     <p style={{ color: T.muted, fontSize: 12, margin: "0 0 12px", lineHeight: 1.5 }}>{sp.description}</p>
@@ -211,7 +266,7 @@ export const ShopPage: FC<ShopPageProps> = ({ resellers, shopProducts, slug, onP
           </div>
         )}
 
-        {/* ── Footer ────────────────────────────────────────────────────────── */}
+        {/* ── Footer ──────────────────────────────────────────────────────────── */}
         <div style={{ textAlign: "center", marginTop: 40, padding: "20px 0", borderTop: `1px solid ${T.border2}` }}>
           <p style={{ color: T.muted, fontSize: 13, margin: "0 0 12px", ...F }}>
             ร้านของ <strong style={{ color: T.text }}>{reseller.shopName}</strong> · Powered by ResellerHub
@@ -223,7 +278,7 @@ export const ShopPage: FC<ShopPageProps> = ({ resellers, shopProducts, slug, onP
         </div>
       </div>
 
-      {/* ── Cart Bar (sticky bottom) ───────────────────────────────────────── */}
+      {/* ── Cart Bar (sticky bottom) ─────────────────────────────────────────── */}
       {cart.length > 0 && (
         <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, background: T.surface, borderTop: `1px solid ${T.border}`, padding: "14px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", zIndex: 100, boxShadow: "0 -4px 20px rgba(0,0,0,.3)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
@@ -242,7 +297,7 @@ export const ShopPage: FC<ShopPageProps> = ({ resellers, shopProducts, slug, onP
         </div>
       )}
 
-      {/* ── Checkout Modal ─────────────────────────────────────────────────── */}
+      {/* ── Checkout Modal ──────────────────────────────────────────────────── */}
       {showModal && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.6)", zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}
           onClick={e => { if (e.target === e.currentTarget) setShowModal(false); }}>
