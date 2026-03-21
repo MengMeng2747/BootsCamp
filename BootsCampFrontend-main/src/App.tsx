@@ -791,6 +791,17 @@ const LoginPage = ({ setSession }: { setSession: (u: SessionUser) => void }) => 
   const [showPw,    setShowPw]    = useState(false);
   const [error,     setError]     = useState("");
   const [statusMsg, setStatusMsg] = useState<{ type: AlertType; msg: string } | null>(null);
+  const [shops,     setShops]     = useState<{ name: string; slug: string }[]>([]);
+
+  // ✅ ดึงรายชื่อร้านที่ approved จาก public endpoint
+  useEffect(() => {
+    fetch("/api/shop/all/approved")
+      .then(r => r.ok ? r.json() : [])
+      .then((data: { shopName: string; shopSlug: string }[]) =>
+        setShops(data.map(s => ({ name: s.shopName, slug: s.shopSlug })))
+      )
+      .catch(() => {});
+  }, []);
 
   const submit = async () => {
     setError(""); setStatusMsg(null);
@@ -829,61 +840,124 @@ const LoginPage = ({ setSession }: { setSession: (u: SessionUser) => void }) => 
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: T.bg, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
-      <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
-      <div style={{ position: "fixed", inset: 0, backgroundImage: "linear-gradient(rgba(88,166,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(88,166,255,.04) 1px,transparent 1px)", backgroundSize: "40px 40px", pointerEvents: "none" }} />
-      <div style={{ width: 400, position: "relative", zIndex: 1 }}>
-        <div style={{ background: T.surface, borderRadius: 14, border: `1px solid ${T.border}`, boxShadow: "0 24px 64px rgba(0,0,0,.5)", overflow: "hidden" }}>
-          <div style={{ height: 3, background: `linear-gradient(90deg,${T.accent},#bc8cff,transparent)` }} />
-          <div style={{ padding: "32px 32px 28px" }}>
-            <div style={{ textAlign: "center", marginBottom: 28 }}>
-              <div style={{ fontSize: 40, marginBottom: 10 }}>🔐</div>
-              <h1 style={{ color: T.text, fontSize: 20, fontWeight: 700, margin: "0 0 4px", ...F }}>เข้าสู่ระบบ</h1>
-              <p style={{ color: T.muted, fontSize: 13, margin: 0, ...F }}>ใช้ได้ทั้ง Admin และ Reseller</p>
-            </div>
+    <div style={{ minHeight: "100vh", display: "flex", fontFamily: "'Noto Sans Thai','Sarabun',sans-serif" }}>
+      <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
-            {error     && <Alert type="error"          message={error}         onClose={() => setError("")} />}
-            {statusMsg && <Alert type={statusMsg.type} message={statusMsg.msg} onClose={() => setStatusMsg(null)} />}
+      {/* LEFT HERO PANEL */}
+      <div style={{ flex: 1, background: "linear-gradient(135deg,#0d1117 0%,#161b22 50%,#1a1f2e 100%)", display: "flex", flexDirection: "column" as const, justifyContent: "space-between", padding: "40px 48px", minHeight: "100vh", position: "relative", overflow: "hidden" }}>
+        <div style={{ position: "absolute", top: -100, left: -100, width: 400, height: 400, borderRadius: "50%", background: "rgba(88,166,255,.05)", pointerEvents: "none" }} />
+        <div style={{ position: "absolute", bottom: -80, right: -80, width: 350, height: 350, borderRadius: "50%", background: "rgba(188,140,255,.05)", pointerEvents: "none" }} />
 
-            <div style={{ marginBottom: 14 }}>
-              <label style={{ display: "block", color: T.muted, fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 6, ...F }}>Email</label>
-              <input type="email" value={email} onChange={e => setEmail(e.target.value)}
-                onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => e.key === "Enter" && submit()}
-                placeholder="your@email.com"
-                style={{ width: "100%", padding: "10px 13px", background: T.bg, border: `1px solid ${T.border}`, borderRadius: 8, color: T.text, fontSize: 14, ...F, boxSizing: "border-box", outline: "none" }} />
-            </div>
-
-            <div style={{ marginBottom: 20 }}>
-              <label style={{ display: "block", color: T.muted, fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 6, ...F }}>Password</label>
-              <div style={{ position: "relative" }}>
-                <input type={showPw ? "text" : "password"} value={pass} onChange={e => setPass(e.target.value)}
-                  onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => e.key === "Enter" && submit()}
-                  placeholder="••••••••"
-                  style={{ width: "100%", padding: "10px 40px 10px 13px", background: T.bg, border: `1px solid ${T.border}`, borderRadius: 8, color: T.text, fontSize: 14, ...F, boxSizing: "border-box", outline: "none" }} />
-                <button onClick={() => setShowPw(s => !s)}
-                  style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: T.muted, cursor: "pointer", fontSize: 14, padding: 0 }}>
-                  {showPw ? "🙈" : "👁"}
-                </button>
-              </div>
-            </div>
-
-            <button onClick={submit} disabled={loading}
-              style={{ width: "100%", padding: 11, background: loading ? "rgba(88,166,255,.3)" : T.accent, border: "none", borderRadius: 9, color: loading ? T.muted : "#0d1117", fontSize: 14, fontWeight: 700, cursor: loading ? "not-allowed" : "pointer", ...F }}>
-              {loading ? "กำลังตรวจสอบ..." : "เข้าสู่ระบบ →"}
-            </button>
-          </div>
+        {/* Logo */}
+        <div style={{ display: "flex", alignItems: "center", gap: 10, position: "relative", zIndex: 1 }}>
+          <div style={{ width: 36, height: 36, borderRadius: 10, background: "linear-gradient(135deg,#58a6ff,#bc8cff)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18 }}>🏪</div>
+          <span style={{ color: "#e6edf3", fontWeight: 700, fontSize: 18 }}>ResellerHub</span>
         </div>
 
-        <p style={{ textAlign: "center", color: T.muted, fontSize: 13, marginTop: 14, ...F }}>
-          สมัครเป็นตัวแทน?{" "}
-          <button onClick={() => navigate("/register")} style={{ background: "none", border: "none", color: T.accent, cursor: "pointer", fontSize: 13, padding: 0, ...F }}>
-            สมัครสมาชิก
+        {/* Hero */}
+        <div style={{ position: "relative", zIndex: 1 }}>
+          <div style={{ display: "inline-block", background: "rgba(88,166,255,.12)", border: "1px solid rgba(88,166,255,.25)", borderRadius: 20, padding: "4px 14px", marginBottom: 24 }}>
+            <span style={{ color: "#58a6ff", fontSize: 12, fontWeight: 600 }}>✦ ระบบตัวแทนจำหน่ายออนไลน์</span>
+          </div>
+          <h1 style={{ color: "#e6edf3", fontSize: 36, fontWeight: 700, margin: "0 0 12px", lineHeight: 1.3 }}>
+            ขายได้ทุกที่<br />
+            <span style={{ color: "#58a6ff" }}>กำไรทุกออเดอร์</span>
+          </h1>
+          <p style={{ color: "#7d8590", fontSize: 14, lineHeight: 1.7, margin: "0 0 36px", maxWidth: 360 }}>
+            เปิดร้านออนไลน์ส่วนตัวฟรี · เลือกสินค้า · ตั้งราคาเอง<br />รับกำไรทันทีที่มีการสั่งซื้อ
+          </p>
+
+          {shops.length > 0 && (
+            <div>
+              <div style={{ color: "#484f58", fontSize: 12, fontWeight: 600, textTransform: "uppercase" as const, letterSpacing: ".08em", marginBottom: 12 }}>ร้านค้าที่เปิดอยู่</div>
+              <div style={{ display: "flex", flexDirection: "column" as const, gap: 8, maxHeight: 280, overflowY: "auto" as const }}>
+                {shops.map((shop, i) => (
+                  <button key={i} onClick={() => navigate(`/shop/${shop.slug}`)}
+                    style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 14px", background: "rgba(255,255,255,.04)", border: "1px solid rgba(255,255,255,.08)", borderRadius: 10, cursor: "pointer", textAlign: "left" as const, width: "100%", transition: "all .15s" }}
+                    onMouseEnter={e => { e.currentTarget.style.background = "rgba(88,166,255,.1)"; e.currentTarget.style.borderColor = "rgba(88,166,255,.3)"; }}
+                    onMouseLeave={e => { e.currentTarget.style.background = "rgba(255,255,255,.04)"; e.currentTarget.style.borderColor = "rgba(255,255,255,.08)"; }}>
+                    <div style={{ width: 34, height: 34, borderRadius: "50%", background: "linear-gradient(135deg,#58a6ff,#bc8cff)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 14, fontWeight: 700, flexShrink: 0 }}>
+                      {shop.name.charAt(0).toUpperCase()}
+                    </div>
+                    <span style={{ color: "#e6edf3", fontWeight: 600, fontSize: 13, flex: 1 }}>{shop.name}</span>
+                    <span style={{ color: "#58a6ff", opacity: .6 }}>→</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Stats */}
+        <div style={{ display: "flex", gap: 32, position: "relative", zIndex: 1 }}>
+          {[["500+","ตัวแทน"],["10K+","ออเดอร์"],["฿2M+","ยอดขาย"]].map(([v,l]) => (
+            <div key={l}>
+              <div style={{ color: "#e6edf3", fontWeight: 700, fontSize: 20 }}>{v}</div>
+              <div style={{ color: "#484f58", fontSize: 12 }}>{l}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* RIGHT LOGIN PANEL */}
+      <div style={{ width: 480, background: "#f5f7fa", display: "flex", alignItems: "center", justifyContent: "center", padding: "40px 48px", minHeight: "100vh" }}>
+        <div style={{ width: "100%", maxWidth: 360 }}>
+          <div style={{ width: 60, height: 60, borderRadius: 16, background: "linear-gradient(135deg,#58a6ff,#bc8cff)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, marginBottom: 24 }}>🔐</div>
+          <h1 style={{ color: "#1f2328", fontSize: 26, fontWeight: 700, margin: "0 0 6px" }}>ยินดีต้อนรับกลับ</h1>
+          <p style={{ color: "#57606a", fontSize: 14, margin: "0 0 32px" }}>เข้าสู่ระบบเพื่อจัดการร้านของคุณ</p>
+
+          {error     && <Alert type="error"          message={error}         onClose={() => setError("")} />}
+          {statusMsg && <Alert type={statusMsg.type} message={statusMsg.msg} onClose={() => setStatusMsg(null)} />}
+
+          <div style={{ marginBottom: 16 }}>
+            <label style={{ display: "block", color: "#57606a", fontSize: 12, fontWeight: 700, textTransform: "uppercase" as const, letterSpacing: ".07em", marginBottom: 8 }}>อีเมล</label>
+            <input type="email" value={email} onChange={e => setEmail(e.target.value)}
+              onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => e.key === "Enter" && submit()}
+              placeholder="your@email.com"
+              style={{ width: "100%", padding: "12px 14px", background: "#fff", border: "1.5px solid #d0d7de", borderRadius: 10, color: "#1f2328", fontSize: 14, boxSizing: "border-box" as const, outline: "none", fontFamily: "'Noto Sans Thai','Sarabun',sans-serif", transition: "border-color .15s" }}
+              onFocus={e => e.target.style.borderColor = "#58a6ff"}
+              onBlur={e => e.target.style.borderColor = "#d0d7de"} />
+          </div>
+
+          <div style={{ marginBottom: 24 }}>
+            <label style={{ display: "block", color: "#57606a", fontSize: 12, fontWeight: 700, textTransform: "uppercase" as const, letterSpacing: ".07em", marginBottom: 8 }}>รหัสผ่าน</label>
+            <div style={{ position: "relative" }}>
+              <input type={showPw ? "text" : "password"} value={pass} onChange={e => setPass(e.target.value)}
+                onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => e.key === "Enter" && submit()}
+                placeholder="••••••••"
+                style={{ width: "100%", padding: "12px 44px 12px 14px", background: "#fff", border: "1.5px solid #d0d7de", borderRadius: 10, color: "#1f2328", fontSize: 14, boxSizing: "border-box" as const, outline: "none", fontFamily: "'Noto Sans Thai','Sarabun',sans-serif", transition: "border-color .15s" }}
+                onFocus={e => e.target.style.borderColor = "#58a6ff"}
+                onBlur={e => e.target.style.borderColor = "#d0d7de"} />
+              <button onClick={() => setShowPw(s => !s)}
+                style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "#57606a", cursor: "pointer", fontSize: 15, padding: 0 }}>
+                {showPw ? "🙈" : "👁"}
+              </button>
+            </div>
+          </div>
+
+          <button onClick={submit} disabled={loading}
+            style={{ width: "100%", padding: "13px", background: loading ? "#d0d7de" : "#58a6ff", border: "none", borderRadius: 10, color: loading ? "#57606a" : "#fff", fontSize: 15, fontWeight: 700, cursor: loading ? "not-allowed" : "pointer", fontFamily: "'Noto Sans Thai','Sarabun',sans-serif", letterSpacing: ".02em" }}>
+            {loading ? "กำลังตรวจสอบ..." : "เข้าสู่ระบบ →"}
           </button>
-        </p>
+
+          <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "20px 0" }}>
+            <div style={{ flex: 1, height: 1, background: "#d0d7de" }} />
+            <span style={{ color: "#8c959f", fontSize: 12 }}>หรือ</span>
+            <div style={{ flex: 1, height: 1, background: "#d0d7de" }} />
+          </div>
+
+          <p style={{ textAlign: "center", color: "#57606a", fontSize: 13, margin: 0 }}>
+            ยังไม่มีบัญชี?{" "}
+            <button onClick={() => navigate("/register")} style={{ background: "none", border: "none", color: "#58a6ff", cursor: "pointer", fontSize: 13, padding: 0, fontWeight: 600, fontFamily: "'Noto Sans Thai','Sarabun',sans-serif" }}>
+              สมัครเป็นตัวแทนฟรี →
+            </button>
+          </p>
+        </div>
       </div>
     </div>
   );
 };
+
 
 // ════════════════════════════════════════════════════════════
 //  REGISTER PAGE (connected)
@@ -1281,6 +1355,10 @@ const ShopPageConnected = () => {
     nav(`/shop/${slug}/payment/${orderNumber}`);
   };
 
+  // ✅ ดึง role จาก session เพื่อส่งปุ่มย้อนกลับที่ถูกต้อง
+  const { session: shopSession } = useAuth();
+  const userRole = shopSession?.role ?? null;
+
   return (
     <ShopPage
       resellers={fakeReseller}
@@ -1288,6 +1366,7 @@ const ShopPageConnected = () => {
       shopId={shopId}
       slug={slug ?? ""}
       onPlaceOrder={handlePlaceOrder}
+      userRole={userRole}
     />
   );
 };
